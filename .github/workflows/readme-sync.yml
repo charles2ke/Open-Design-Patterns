@@ -1,7 +1,7 @@
 name: README Sync
 
 permissions:
-  contents: write
+  contents: read
 
 on:
   push:
@@ -23,15 +23,31 @@ on:
       - .github/workflows/readme-sync.yml
 
 jobs:
-  sync-readme:
-    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
+  verify-readme:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ github.head_ref || github.ref }}
           fetch-depth: 0
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: npx --yes tsx scripts/generate-readme.ts
+      - run: git diff --exit-code -- README.md
+
+  sync-readme:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.head_ref || github.ref }}
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
       - run: npx --yes tsx scripts/generate-readme.ts

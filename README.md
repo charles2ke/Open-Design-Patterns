@@ -17,7 +17,7 @@ A browsable React site for design patterns lives in [`web/`](web/README.md). It 
 Live site: **Design Bible** — https://charles2ke.github.io/Open-Design-Patterns/
 
 ```bash
-cd web && npm install && npm run dev
+cd web && npm ci && npm run dev
 ```
 
 Production deploys are published automatically to GitHub Pages from `main`.
@@ -38,6 +38,10 @@ guidance while writing or reviewing code. Every skill mirrors the matching page 
 ## Repository quick links
 
 - [Web app documentation](web/README.md)
+- [Contributing](CONTRIBUTING.md)
+- [Production readiness scope](ENTERPRISE_READINESS.md)
+- [Changelog](CHANGELOG.md)
+- [Security policy](SECURITY.md)
 - [GitHub Pages deployment](https://charles2ke.github.io/Open-Design-Patterns/)
 - [Best-practice skills](.github/skills)
 - [Gang of Four catalog](#gang-of-four-gof-design-patterns)
