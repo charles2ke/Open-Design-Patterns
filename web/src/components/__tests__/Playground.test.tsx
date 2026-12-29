@@ -63,6 +63,7 @@ describe('Playground', () => {
     [{ status: 'done' }, 'Finished without printing anything.'],
     [{ status: 'error', message: 'boom' }, 'Stopped by an error.'],
     [{ status: 'timeout' }, 'did not finish within 10 seconds'],
+    [{ status: 'load-timeout' }, 'runtime took too long to load'],
     [{ status: 'output-limit' }, 'printed more than 500 lines'],
   ] as const)('explains the result %o', async (result, message) => {
     render(<Harness language="python" />);

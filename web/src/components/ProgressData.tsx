@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import {
   EMPTY_PROGRESS,
   getProgress,
@@ -13,13 +13,22 @@ function downloadProgress() {
   link.href = url;
   link.download = 'design-bible-progress.json';
   link.click();
-  URL.revokeObjectURL(url);
+  window.setTimeout(() => URL.revokeObjectURL(url), 0);
 }
 
 /** Export, import and reset. Import and reset replace everything, so each says so first. */
 export function ProgressData() {
   const [message, setMessage] = useState('');
   const [isConfirmingReset, setIsConfirmingReset] = useState(false);
+  const resetButtonRef = useRef<HTMLButtonElement>(null);
+  const wasConfirmingReset = useRef(false);
+
+  useEffect(() => {
+    if (wasConfirmingReset.current && !isConfirmingReset) {
+      resetButtonRef.current?.focus();
+    }
+    wasConfirmingReset.current = isConfirmingReset;
+  }, [isConfirmingReset]);
 
   async function importProgress(event: ChangeEvent<HTMLInputElement>) {
     const input = event.target;
@@ -32,14 +41,21 @@ export function ProgressData() {
       setMessage('That file is not a Design Bible progress export. Nothing was changed.');
       return;
     }
-    replaceProgress(imported);
-    setMessage('Progress imported.');
+    setMessage(
+      replaceProgress(imported)
+        ? 'Progress imported.'
+        : 'Progress imported for this visit, but could not be saved to browser storage.',
+    );
   }
 
   function reset() {
-    replaceProgress(EMPTY_PROGRESS);
+    const saved = replaceProgress(EMPTY_PROGRESS);
     setIsConfirmingReset(false);
-    setMessage('Progress reset.');
+    setMessage(
+      saved
+        ? 'Progress reset.'
+        : 'Progress reset for this visit, but the saved data could not be cleared and may return after reload.',
+    );
   }
 
   return (
@@ -77,6 +93,7 @@ export function ProgressData() {
           </>
         ) : (
           <button
+            ref={resetButtonRef}
             type="button"
             className="button button--danger"
             onClick={() => setIsConfirmingReset(true)}

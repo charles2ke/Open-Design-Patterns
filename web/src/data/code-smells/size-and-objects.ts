@@ -40,7 +40,7 @@ function sum(prices: number[]): number {
 }
 
 function withTax(amount: number, country: string): number {
-  return amount * (country === 'DE' ? 1.19 : 1.2);
+  return amount + amount * (country === 'DE' ? 0.19 : 0.2);
 }`,
     related: ['refactoring/extract-method', 'refactoring/replace-temp-with-query', 'refactoring/decompose-conditional', 'patterns/template-method'],
   },

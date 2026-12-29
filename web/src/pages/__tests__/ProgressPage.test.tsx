@@ -53,6 +53,13 @@ describe('ProgressPage', () => {
     expect(screen.getByRole('alert')).toHaveTextContent(/blocking storage/);
   });
 
+  it('probes storage only once on mount', () => {
+    const setItem = vi.spyOn(Storage.prototype, 'setItem');
+    render(<ProgressPage />);
+
+    expect(setItem).toHaveBeenCalledTimes(1);
+  });
+
   it('asks before resetting', async () => {
     const user = userEvent.setup();
     toggleBookmark('patterns/state');
@@ -61,11 +68,13 @@ describe('ProgressPage', () => {
     await user.click(screen.getByRole('button', { name: 'Reset progress' }));
     expect(screen.getByRole('button', { name: 'Keep my progress' })).toHaveFocus();
     await user.click(screen.getByRole('button', { name: 'Keep my progress' }));
+    expect(screen.getByRole('button', { name: 'Reset progress' })).toHaveFocus();
     expect(getProgress().bookmarks).toEqual(['patterns/state']);
 
     await user.click(screen.getByRole('button', { name: 'Reset progress' }));
     await user.click(screen.getByRole('button', { name: 'Yes, delete all progress' }));
     expect(getProgress()).toEqual(EMPTY_PROGRESS);
+    expect(screen.getByRole('button', { name: 'Reset progress' })).toHaveFocus();
     expect(screen.getByText('Progress reset.')).toBeInTheDocument();
   });
 
@@ -82,8 +91,13 @@ describe('ProgressPage', () => {
     const saved = getProgress();
     render(<ProgressPage />);
 
-    await user.click(screen.getByRole('button', { name: 'Export progress' }));
+    vi.useFakeTimers();
+    fireEvent.click(screen.getByRole('button', { name: 'Export progress' }));
     expect(click).toHaveBeenCalled();
+    expect(URL.revokeObjectURL).not.toHaveBeenCalled();
+    vi.runOnlyPendingTimers();
+    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:export');
+    vi.useRealTimers();
     toggleBookmark('patterns/state');
     await user.upload(
       screen.getByLabelText(/Import an exported file/),
@@ -105,5 +119,40 @@ describe('ProgressPage', () => {
 
     expect(await screen.findByText(/Nothing was changed/)).toBeInTheDocument();
     expect(getProgress().bookmarks).toEqual(['patterns/state']);
+  });
+
+  it('warns when imported progress cannot be saved', async () => {
+    const user = userEvent.setup();
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('full');
+    });
+    render(<ProgressPage />);
+    const input = screen.getByLabelText(/Import an exported file/);
+    const imported = { ...EMPTY_PROGRESS, bookmarks: ['patterns/state'] };
+
+    await user.upload(
+      input,
+      new File([JSON.stringify(imported)], 'progress.json', { type: 'application/json' }),
+    );
+
+    expect(
+      await screen.findByText(/Progress imported for this visit, but could not be saved/),
+    ).toBeInTheDocument();
+  });
+
+  it('warns when reset cannot clear the stored progress', async () => {
+    const user = userEvent.setup();
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('full');
+    });
+    render(<ProgressPage />);
+
+    await user.click(screen.getByRole('button', { name: 'Reset progress' }));
+    await user.click(screen.getByRole('button', { name: 'Yes, delete all progress' }));
+
+    expect(
+      screen.getByText(/saved data could not be cleared and may return after reload/),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Reset progress' })).toHaveFocus();
   });
 });

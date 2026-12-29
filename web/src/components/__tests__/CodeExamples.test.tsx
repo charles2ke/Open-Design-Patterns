@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
-import { CodeExamples } from '../CodeExamples';
+import { describe, expect, it, vi } from 'vitest';
+import { CodeExamples, PlaygroundErrorBoundary } from '../CodeExamples';
 import type { PatternExample } from '../../data/pattern-examples';
 
 const example: PatternExample = {
@@ -18,6 +18,25 @@ const example: PatternExample = {
 };
 
 describe('CodeExamples', () => {
+  it('contains playground load failures and offers a reload', () => {
+    function BrokenPlayground(): never {
+      throw new Error('chunk unavailable');
+    }
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    render(
+      <PlaygroundErrorBoundary>
+        <BrokenPlayground />
+      </PlaygroundErrorBoundary>,
+    );
+
+    expect(screen.getByRole('alert')).toHaveTextContent('The playground could not be loaded.');
+    expect(screen.getByRole('link', { name: 'Reload page' })).toHaveAttribute(
+      'href',
+      window.location.href,
+    );
+    error.mockRestore();
+  });
+
   it('shows the first language by default', () => {
     render(<CodeExamples example={example} />);
 

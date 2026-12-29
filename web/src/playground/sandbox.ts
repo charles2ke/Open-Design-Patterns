@@ -8,6 +8,7 @@ export type RunResult =
   | { status: 'done' }
   | { status: 'error'; message: string }
   | { status: 'timeout' }
+  | { status: 'load-timeout' }
   | { status: 'output-limit' };
 
 export interface RunCallbacks {
@@ -47,10 +48,12 @@ function toSandboxMessage(data: unknown): SandboxMessage | null {
 async function preparePayload(
   language: RunnableLanguage,
   code: string,
-): Promise<{ code: string; files: Record<string, ArrayBuffer> }> {
+  signal: AbortSignal | undefined,
+): Promise<{ code: string; files: Record<string, ArrayBuffer> } | null> {
   if (language === 'python') {
     const { fetchPyodideFiles } = await import('./pyodide-files');
-    return { code, files: await fetchPyodideFiles() };
+    if (signal?.aborted) return null;
+    return { code, files: await fetchPyodideFiles(signal) };
   }
   const { transpileTypeScript } = await import('./transpile');
   return { code: transpileTypeScript(code), files: {} };
@@ -66,6 +69,7 @@ export function runInSandbox(
   { onStart, onOutput, onEnd }: RunCallbacks,
 ): () => void {
   const frame = document.createElement('iframe');
+  const controller = language === 'python' ? new AbortController() : null;
   let timer = 0;
   let started = false;
   let stopped = false;
@@ -73,6 +77,7 @@ export function runInSandbox(
 
   const stop = () => {
     stopped = true;
+    controller?.abort();
     window.clearTimeout(timer);
     window.removeEventListener('message', handleMessage);
     frame.remove();
@@ -84,7 +89,10 @@ export function runInSandbox(
   };
   const limitTo = (seconds: number) => {
     window.clearTimeout(timer);
-    timer = window.setTimeout(() => end({ status: 'timeout' }), seconds * 1000);
+    timer = window.setTimeout(
+      () => end({ status: started ? 'timeout' : 'load-timeout' }),
+      seconds * 1000,
+    );
   };
 
   function handleMessage(event: MessageEvent) {
@@ -118,9 +126,9 @@ export function runInSandbox(
   }
 
   limitTo(LOAD_SECONDS);
-  preparePayload(language, source).then(
+  preparePayload(language, source, controller?.signal).then(
     (payload) => {
-      if (stopped) return;
+      if (stopped || !payload) return;
       frame.hidden = true;
       frame.title = 'Code playground sandbox';
       frame.setAttribute('sandbox', 'allow-scripts');

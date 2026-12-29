@@ -13,10 +13,10 @@ const urls = {
 };
 
 /** Downloads the self-hosted Python runtime (about 13 MB, then cached by the browser). */
-export async function fetchPyodideFiles(): Promise<Record<string, ArrayBuffer>> {
+export async function fetchPyodideFiles(signal?: AbortSignal): Promise<Record<string, ArrayBuffer>> {
   const entries = await Promise.all(
     Object.entries(urls).map(async ([name, url]) => {
-      const response = await fetch(url);
+      const response = await fetch(url, { signal });
       if (!response.ok) {
         throw new Error(`Could not download the Python runtime (${name}: ${response.status}).`);
       }

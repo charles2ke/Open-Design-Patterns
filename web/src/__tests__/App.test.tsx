@@ -251,4 +251,15 @@ describe('App', () => {
 
     expect(window.scrollTo).toHaveBeenCalledTimes(1);
   });
+
+  it('marks in-page hash entries visited', () => {
+    window.history.replaceState(null, '', '/');
+    render(<App />);
+
+    act(() => {
+      window.history.pushState(null, '', '#pattern-observer');
+      window.dispatchEvent(new Event('hashchange'));
+    });
+    expect(window.history.state).toEqual({ visited: true });
+  });
 });

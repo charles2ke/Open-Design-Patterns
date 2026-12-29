@@ -73,8 +73,10 @@ function isIntegerBetween(value: unknown, min: number, max: number): boolean {
 function isQuizResult(value: unknown): value is QuizResult {
   return (
     isRecord(value) &&
-    Object.hasOwn(QUIZZES, String(value.quiz)) &&
-    Object.hasOwn(QUIZ_OUTCOMES, String(value.outcome)) &&
+    typeof value.quiz === 'string' &&
+    Object.hasOwn(QUIZZES, value.quiz) &&
+    typeof value.outcome === 'string' &&
+    Object.hasOwn(QUIZ_OUTCOMES, value.outcome) &&
     isIntegerBetween(value.total, 1, 1000) &&
     isIntegerBetween(value.correct, 0, value.total as number) &&
     isDate(value.finishedAt)

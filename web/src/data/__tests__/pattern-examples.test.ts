@@ -5,6 +5,16 @@ import {
   patternExamples,
 } from '../pattern-examples';
 import { patterns } from '../patterns';
+import ts from 'typescript';
+
+function runTypeScript(source: string): string[] {
+  const output: string[] = [];
+  const javascript = ts.transpile(source, { target: ts.ScriptTarget.ES2022 });
+  new Function('console', javascript)({
+    log: (value: string) => output.push(value),
+  });
+  return output;
+}
 
 describe('pattern examples dataset', () => {
   it('references known patterns only', () => {
@@ -42,5 +52,14 @@ describe('pattern examples dataset', () => {
     );
     expect(findPatternExample('singleton')?.snippets.go).toContain('sync.Once');
     expect(findPatternExample('not-a-pattern')).toBeUndefined();
+  });
+
+  it('undoes an empty command without removing existing document text', () => {
+    const source = findPatternExample('command')?.snippets.typescript ?? '';
+    const output = runTypeScript(
+      `${source}\nhistory.run(new AppendText(page, "")); history.undo(); console.log(page.text);`,
+    );
+
+    expect(output.at(-1)).toBe('Hello');
   });
 });

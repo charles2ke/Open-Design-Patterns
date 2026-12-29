@@ -1,8 +1,9 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { IndexPage } from '../IndexPage';
 import { patterns } from '../../data/patterns';
+import { setLocale } from '../../i18n/useTranslation';
 
 describe('IndexPage', () => {
   it('lists the whole catalog by default', () => {
@@ -44,6 +45,20 @@ describe('IndexPage', () => {
       expect(screen.getByRole('status')).toHaveTextContent(
         'Showing 1 of 23 patterns',
       );
+    });
+
+    it('matches localized titles and refreshes the results when the locale changes', async () => {
+      const user = userEvent.setup();
+      setLocale('en');
+      render(<IndexPage />);
+
+      await user.type(screen.getByLabelText('Search patterns'), 'Instancia única');
+      expect(screen.getByRole('status')).toHaveTextContent('Showing 0 of 23 patterns');
+
+      act(() => setLocale('es'));
+
+      expect(screen.getByTestId('pattern-singleton')).toBeInTheDocument();
+      expect(screen.getByRole('status')).toHaveTextContent('Mostrando 1 de 23 patrones');
     });
 
     it('combines a category filter with a search term', async () => {

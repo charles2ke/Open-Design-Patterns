@@ -25,6 +25,8 @@ function describeResult(result: RunResult, hasOutput: boolean): string {
       return 'Stopped by an error.';
     case 'timeout':
       return `Stopped: it did not finish within ${RUN_SECONDS} seconds.`;
+    case 'load-timeout':
+      return 'Stopped: the runtime took too long to load.';
     case 'output-limit':
       return `Stopped: it printed more than ${MAX_OUTPUT_LINES} lines.`;
   }

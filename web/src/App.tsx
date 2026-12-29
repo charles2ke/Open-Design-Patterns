@@ -55,21 +55,25 @@ const PAGES: Record<Page, (slug: string) => ReactNode> = {
 
 function useHashRoute() {
   const [route, setRoute] = useState(() => resolveRoute(window.location.hash));
+  const [hash, setHash] = useState(() => window.location.hash);
 
   useEffect(() => {
-    const handler = () => setRoute(resolveRoute(window.location.hash));
+    const handler = () => {
+      setRoute(resolveRoute(window.location.hash));
+      setHash(window.location.hash);
+    };
     window.addEventListener('hashchange', handler);
     return () => window.removeEventListener('hashchange', handler);
   }, []);
 
-  return route;
+  return { ...route, hash };
 }
 
 /**
  * Following a link to another page starts at the top. History entries are marked once shown, so
  * Back and Forward keep the position the browser restores.
  */
-function useScrollToTop(routeKey: string) {
+function useScrollToTop(routeKey: string, hash: string) {
   const previousKey = useRef(routeKey);
 
   useEffect(() => {
@@ -78,19 +82,19 @@ function useScrollToTop(routeKey: string) {
     }
     previousKey.current = routeKey;
     window.history.replaceState({ visited: true }, '');
-  }, [routeKey]);
+  }, [hash, routeKey]);
 }
 
 export function App() {
-  const { page, slug } = useHashRoute();
+  const { page, slug, hash } = useHashRoute();
   const routeKey = `${page}/${slug ?? ''}`;
-  useScrollToTop(routeKey);
+  useScrollToTop(routeKey, hash);
 
   return (
     <>
       <Nav currentPage={page === 'pattern' ? 'index' : page} />
       <div className="app-content">
-        <RouteErrorBoundary key={page}>
+        <RouteErrorBoundary key={routeKey}>
           <Suspense
             fallback={
               <main className="route-status">

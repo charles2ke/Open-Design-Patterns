@@ -8,6 +8,7 @@ import {
   type LevelFilter,
 } from '../utils/filterPatterns';
 import { buildIndexHash, isIndexHash, parseIndexFilters } from '../routes';
+import { useTranslation } from '../i18n/useTranslation';
 
 export interface UsePatternFilterResult {
   query: string;
@@ -50,6 +51,7 @@ function filtersFromHash(hash: string): Filters {
  * hash so filtered views are shareable and survive a reload.
  */
 export function usePatternFilter(source: Pattern[]): UsePatternFilterResult {
+  const { patternTitle } = useTranslation();
   const [filters, setFilters] = useState<Filters>(() =>
     filtersFromHash(window.location.hash),
   );
@@ -104,8 +106,15 @@ export function usePatternFilter(source: Pattern[]): UsePatternFilterResult {
   );
 
   const visiblePatterns = useMemo(
-    () => filterPatterns(source, filters.query, filters.category, filters.level),
-    [source, filters],
+    () =>
+      filterPatterns(
+        source,
+        filters.query,
+        filters.category,
+        filters.level,
+        ({ slug, name }) => patternTitle(slug, name),
+      ),
+    [source, filters, patternTitle],
   );
 
   return {

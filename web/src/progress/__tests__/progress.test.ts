@@ -64,6 +64,12 @@ describe('progress', () => {
     ['a missing list', { completed: undefined }],
     ['quiz results that are not a list', { quizResults: {} }],
     ['an unknown quiz', { quizResults: [{ ...result, quiz: 'toString' }] }],
+    ['a quiz that is not text', { quizResults: [{ ...result, quiz: ['patterns'] }] }],
+    [
+      'a quiz object with an own toString value',
+      { quizResults: [{ ...result, quiz: { toString: null } }] },
+    ],
+    ['an outcome that is not text', { quizResults: [{ ...result, outcome: ['lost'] }] }],
     ['an unknown outcome', { quizResults: [{ ...result, outcome: 'draw' }] }],
     ['an impossible score', { quizResults: [{ ...result, correct: 16 }] }],
     ['an invalid date', { quizResults: [{ ...result, finishedAt: 'soon' }] }],

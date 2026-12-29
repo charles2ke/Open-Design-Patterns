@@ -121,7 +121,39 @@ describe('runInSandbox', () => {
     await sandboxFrame();
     vi.advanceTimersByTime(LOAD_SECONDS * 1000);
 
-    expect(run.onEnd).toHaveBeenCalledExactlyOnceWith({ status: 'timeout' });
+    expect(run.onEnd).toHaveBeenCalledExactlyOnceWith({ status: 'load-timeout' });
+    expect(run.onStart).not.toHaveBeenCalled();
+  });
+
+  it('aborts Python downloads when a run is stopped', async () => {
+    const { fetchPyodideFiles } = await import('../pyodide-files');
+    vi.mocked(fetchPyodideFiles).mockImplementation(
+      (signal) =>
+        new Promise<Record<string, ArrayBuffer>>((_, reject) => {
+          signal?.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')));
+        }),
+    );
+    vi.mocked(fetchPyodideFiles).mockClear();
+    const run = callbacks();
+    const stop = runInSandbox('python', 'print(1)', run);
+    await vi.waitFor(() => expect(fetchPyodideFiles).toHaveBeenCalled());
+    const signal = vi.mocked(fetchPyodideFiles).mock.calls.at(-1)?.[0];
+
+    stop();
+
+    expect(signal?.aborted).toBe(true);
+    expect(run.onEnd).not.toHaveBeenCalled();
+  });
+
+  it('does not fetch Python files when stopped during the dynamic import', async () => {
+    const { fetchPyodideFiles } = await import('../pyodide-files');
+    vi.mocked(fetchPyodideFiles).mockClear();
+    const run = callbacks();
+    const stop = runInSandbox('python', 'print(1)', run);
+    stop();
+    await vi.advanceTimersByTimeAsync(100);
+
+    expect(fetchPyodideFiles).not.toHaveBeenCalled();
   });
 
   it('stops code that floods the output', async () => {

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useRef, useState } from 'react';
+import { Component, lazy, Suspense, useCallback, useRef, useState, type ReactNode } from 'react';
 import {
   EXAMPLE_LANGUAGES,
   type ExampleLanguage,
@@ -9,6 +9,33 @@ import { loadPreferredLanguage, savePreferredLanguage } from '../utils/preferred
 const Playground = lazy(() =>
   import('./Playground').then((module) => ({ default: module.Playground })),
 );
+
+interface PlaygroundErrorBoundaryProps {
+  children: ReactNode;
+}
+
+export class PlaygroundErrorBoundary extends Component<
+  PlaygroundErrorBoundaryProps,
+  { hasError: boolean }
+> {
+  state = { hasError: false };
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  render() {
+    if (!this.state.hasError) return this.props.children;
+    return (
+      <div className="code-examples__error" role="alert">
+        <p>The playground could not be loaded.</p>
+        <a className="button" href={window.location.href}>
+          Reload page
+        </a>
+      </div>
+    );
+  }
+}
 
 function isRunnable(language: ExampleLanguage): language is RunnableLanguage {
   return language === 'typescript' || language === 'python';
@@ -133,16 +160,20 @@ export function CodeExamples({ example }: CodeExamplesProps) {
             {isPlaygroundOpen ? 'Close playground' : 'Edit and run in your browser'}
           </button>
           {isPlaygroundOpen ? (
-            <Suspense fallback={<p>Loading the playground…</p>}>
-              <Playground
-                key={language}
-                language={language}
-                label={activeMeta.label}
-                source={source}
-                code={drafts[language] ?? source}
-                onCodeChange={(code) => setDrafts((current) => ({ ...current, [language]: code }))}
-              />
-            </Suspense>
+            <PlaygroundErrorBoundary>
+              <Suspense fallback={<p>Loading the playground…</p>}>
+                <Playground
+                  key={language}
+                  language={language}
+                  label={activeMeta.label}
+                  source={source}
+                  code={drafts[language] ?? source}
+                  onCodeChange={(code) =>
+                    setDrafts((current) => ({ ...current, [language]: code }))
+                  }
+                />
+              </Suspense>
+            </PlaygroundErrorBoundary>
           ) : null}
         </>
       ) : (

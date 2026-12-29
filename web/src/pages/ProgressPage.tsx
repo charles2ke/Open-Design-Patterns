@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { Header } from '../components/Header';
 import { ProgressData } from '../components/ProgressData';
 import { QuizHistory } from '../components/QuizHistory';
@@ -8,7 +9,12 @@ import { isStorageAvailable } from '../utils/storage';
 
 export function ProgressPage() {
   const { bookmarks, completed, quizResults } = useProgress();
+  const [storageAvailable, setStorageAvailable] = useState(true);
   const bookmarkedTopics = findTopics(bookmarks);
+
+  useEffect(() => {
+    setStorageAvailable(isStorageAvailable());
+  }, []);
 
   return (
     <main className="pattern-detail">
@@ -16,11 +22,11 @@ export function ProgressPage() {
         title="My Progress"
         subtitle="Saved in this browser only. Nothing is sent to a server."
       />
-      {isStorageAvailable() ? null : (
+      {!storageAvailable ? (
         <p className="notice" role="alert">
           This browser is blocking storage, so progress is lost when you close the page.
         </p>
-      )}
+      ) : null}
 
       <section className="pattern-detail__section" aria-labelledby="progress-learned-title">
         <h2 id="progress-learned-title">Learned</h2>

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import ts from 'typescript';
 import { architecturePatterns } from '../architecture';
 import { codeSmells } from '../code-smells';
 import { patternLevel } from '../pattern-levels';
@@ -16,6 +17,19 @@ const withRelated: [string, string[]][] = [
 ];
 
 describe('catalogues', () => {
+  it('preserves the original invoice arithmetic when extracting the tax calculation', () => {
+    const source = codeSmells.find(({ slug }) => slug === 'long-method')?.after ?? '';
+    const javascript = ts.transpile(`${source}\nconsole.log(invoice([1.5], 'DE'));`, {
+      target: ts.ScriptTarget.ES2022,
+    });
+    const output: string[] = [];
+    new Function('console', javascript)({
+      log: (value: string) => output.push(value),
+    });
+
+    expect(output).toEqual(['Total: 1.79']);
+  });
+
   it('give every topic its own address', () => {
     expect(new Set(topics.map(({ key }) => key)).size).toBe(topics.length);
   });

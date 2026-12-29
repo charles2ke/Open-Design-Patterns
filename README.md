@@ -2180,7 +2180,7 @@ class AppendText implements Command {
   #addition: string;
   constructor(document: TextDocument, addition: string) { this.#document = document; this.#addition = addition; }
   execute() { this.#document.text += this.#addition; }
-  undo() { this.#document.text = this.#document.text.slice(0, -this.#addition.length); }
+  undo() { this.#document.text = this.#document.text.slice(0, this.#document.text.length - this.#addition.length); }
 }
 
 // The history can undo any command without knowing what it does.

@@ -8,6 +8,7 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 echo "== Every published sample compiles"
 npx --yes tsx scripts/verify-examples.ts
+npx --yes tsx scripts/generate-readme.ts --check
 
 npx --yes tsx scripts/extract-snippets.ts
 

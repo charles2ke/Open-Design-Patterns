@@ -34,10 +34,11 @@ export function search<T extends { name: string }>(
   items: T[],
   query: string,
   matches: (item: T, query: string) => boolean,
+  names: (item: T) => string[] = ({ name }) => [name],
 ): T[] {
   const exact = items.filter((item) => matches(item, query));
   const needle = query.trim().toLowerCase();
   return exact.length > 0
     ? exact
-    : items.filter(({ name }) => isTypoOf(needle, name.toLowerCase()));
+    : items.filter((item) => names(item).some((name) => isTypoOf(needle, name.toLowerCase())));
 }

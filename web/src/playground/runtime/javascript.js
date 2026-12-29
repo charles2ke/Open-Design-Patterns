@@ -7,7 +7,9 @@ function inspect(value, depth = 0, seen = []) {
   if (typeof value === 'function') return `[Function ${value.name || 'anonymous'}]`;
   if (typeof value !== 'object' || value === null) return String(value);
   if (value instanceof Error) return `${value.name}: ${value.message}`;
-  if (value instanceof Date) return value.toISOString();
+  if (value instanceof Date) {
+    return Number.isNaN(value.getTime()) ? 'Invalid Date' : value.toISOString();
+  }
   if (seen.includes(value)) return '[Circular]';
   if (depth > 4) return Array.isArray(value) ? '[Array]' : '[Object]';
 
@@ -31,30 +33,66 @@ for (const level of ['log', 'info', 'debug', 'warn', 'error']) {
 }
 
 // Timers are counted so output they produce after the script's last line is still shown.
-const pending = new Set();
+const pending = new Map();
 let onIdle = () => {};
-const settle = (id) => {
+const remove = (id) => {
   if (pending.delete(id) && pending.size === 0) onIdle();
 };
 const startTimeout = globalThis.setTimeout;
 const stopTimeout = globalThis.clearTimeout;
+const startInterval = globalThis.setInterval;
+const stopInterval = globalThis.clearInterval;
 globalThis.setTimeout = (callback, delay, ...values) => {
-  const id = startTimeout(() => {
+  let id;
+  id = startTimeout(async () => {
+    const timer = pending.get(id);
+    if (!timer) return;
+    timer.running += 1;
     try {
-      callback(...values);
+      await callback(...values);
+    } catch (error) {
+      fail(error);
     } finally {
-      settle(id);
+      timer.running -= 1;
+      if ((!timer.interval || timer.cleared) && timer.running === 0) remove(id);
     }
   }, delay);
-  pending.add(id);
+  pending.set(id, { interval: false, running: 0, cleared: false });
   return id;
 };
-globalThis.clearTimeout = (id) => {
-  stopTimeout(id);
-  settle(id);
+const clearTimer = (id, clear) => {
+  clear(id);
+  const timer = pending.get(id);
+  if (!timer) return;
+  timer.cleared = true;
+  if (timer.running === 0) remove(id);
 };
+globalThis.clearTimeout = (id) => clearTimer(id, stopTimeout);
+globalThis.setInterval = (callback, delay, ...values) => {
+  let id;
+  id = startInterval(async () => {
+    const timer = pending.get(id);
+    if (!timer || timer.cleared) return;
+    timer.running += 1;
+    try {
+      await callback(...values);
+    } catch (error) {
+      fail(error);
+    } finally {
+      timer.running -= 1;
+      if (timer.cleared && timer.running === 0) remove(id);
+    }
+  }, delay);
+  pending.set(id, { interval: true, running: 0, cleared: false });
+  return id;
+};
+globalThis.clearInterval = (id) => clearTimer(id, stopInterval);
 
-const fail = (error) => send('error', inspect(error));
+let failed = false;
+const fail = (error) => {
+  failed = true;
+  send('error', inspect(error));
+};
 addEventListener('unhandledrejection', (event) => fail(event.reason));
 
 addEventListener('message', async ({ data }) => {
@@ -62,12 +100,14 @@ addEventListener('message', async ({ data }) => {
   try {
     const AsyncFunction = (async () => {}).constructor;
     await new AsyncFunction(`"use strict";\n${data.code}`)();
+    await new Promise((resolve) => startTimeout(resolve, 0));
     while (pending.size > 0) {
       await new Promise((resolve) => {
         onIdle = resolve;
       });
+      await new Promise((resolve) => startTimeout(resolve, 0));
     }
-    send('done');
+    if (!failed) send('done');
   } catch (error) {
     fail(error);
   }

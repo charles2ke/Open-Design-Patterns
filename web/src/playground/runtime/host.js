@@ -6,5 +6,5 @@ addEventListener('message', ({ data, source }) => {
   worker.onmessage = (event) => parent.postMessage(event.data, '*');
   worker.onerror = (event) =>
     parent.postMessage({ type: 'error', text: event.message || 'The sandbox failed to start.' }, '*');
-  worker.postMessage(data.payload);
+  worker.postMessage(data.payload, Object.values(data.payload.files));
 });

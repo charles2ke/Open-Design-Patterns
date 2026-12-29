@@ -52,6 +52,15 @@ describe('matchesQuery', () => {
     expect(matchesQuery(sample[2], 'behavioral')).toBe(true);
   });
 
+  it('matches localized titles supplied by the active locale', () => {
+    expect(matchesQuery(sample[0], 'Instancia única', 'Instancia única (Singleton)')).toBe(true);
+    expect(
+      filterPatterns(sample, 'Instancia única', 'All', undefined, ({ slug, name }) =>
+        slug === 'singleton' ? 'Instancia única (Singleton)' : name,
+      ),
+    ).toEqual([sample[0]]);
+  });
+
   it('returns false when nothing matches', () => {
     expect(matchesQuery(sample[0], 'kubernetes')).toBe(false);
   });
