@@ -47,12 +47,12 @@ describe('App', () => {
     ).toBeInTheDocument();
   });
 
-  it('renders the pattern detail page for a pattern hash', () => {
+  it('renders the pattern detail page for a pattern hash', async () => {
     window.location.hash = '#/patterns/observer';
     render(<App />);
 
     expect(
-      screen.getByRole('heading', { name: 'Observer', level: 1 }),
+      await screen.findByRole('heading', { name: 'Observer', level: 1 }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole('heading', { name: 'Participants' }),
@@ -210,5 +210,30 @@ describe('App', () => {
     expect(
       screen.getByRole('link', { name: 'System Design', hidden: true }),
     ).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('loads the progress page', async () => {
+    window.location.hash = '#/progress';
+    render(<App />);
+
+    expect(await screen.findByRole('heading', { name: 'My Progress' })).toBeInTheDocument();
+  });
+
+  it('scrolls to the top for followed links but not for Back and Forward', () => {
+    const navigate = (hash: string, state: unknown) => {
+      act(() => {
+        window.history.pushState(state, '', hash);
+        window.dispatchEvent(new Event('hashchange'));
+      });
+    };
+    render(<App />);
+    expect(window.scrollTo).not.toHaveBeenCalled();
+
+    navigate('#/quiz', null);
+    expect(window.scrollTo).toHaveBeenCalledTimes(1);
+    navigate('#/', { visited: true });
+    navigate('#pattern-observer', null);
+
+    expect(window.scrollTo).toHaveBeenCalledTimes(1);
   });
 });

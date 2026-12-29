@@ -8,7 +8,8 @@ A browsable React site for design patterns lives in [`web/`](web/README.md). It 
 
 - a searchable index of all 23 GoF patterns, each with a detail page covering
   participants, trade-offs, pitfalls and related patterns, plus code examples
-  in C#, Java, React, Python, Go and Rust
+  in C#, Java, React, TypeScript, Python, Go and Rust; the TypeScript and Python
+  examples can be edited and run in the browser
 - a best-practices hub (front-end, backend, database design, AI-first, SOLID principles)
 - three modern **Who Wants to Be a Millionaire?-style** quizzes: design patterns, algorithms & data structures, and best practices
 - a **tough interview questions** page with the hardest design pattern and system design questions, each with a complete worked solution and code

@@ -57,7 +57,7 @@ export function usePatternFilter(source: Pattern[]): UsePatternFilterResult {
     setFilters((current) => {
       const next = update(current);
       // replaceState keeps the view shareable without adding a history entry per keystroke.
-      window.history.replaceState(null, '', buildIndexHash(next));
+      window.history.replaceState(window.history.state, '', buildIndexHash(next));
       return next;
     });
   }, []);

@@ -186,6 +186,7 @@ const QUESTIONS: QuizQuestion[] = [
 export function BestPracticesQuizPage() {
   return (
     <QuizGame
+      quizId="best-practices"
       title="Who Wants to Be a Best Practices Pro?"
       subtitle="A millionaire-style challenge about engineering best practices."
       ariaLabel="Best practices quiz"

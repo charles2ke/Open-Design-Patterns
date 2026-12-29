@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { QuizGame, type QuizGameProps, type QuizQuestion } from '../QuizGame';
 
 const props: QuizGameProps = {
+  quizId: 'patterns' as const,
   title: 'Quiz',
   subtitle: 'Test your knowledge',
   ariaLabel: 'Quiz game',

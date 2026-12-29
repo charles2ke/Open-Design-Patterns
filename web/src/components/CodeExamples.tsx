@@ -2,7 +2,6 @@ import { lazy, Suspense, useCallback, useRef, useState } from 'react';
 import {
   EXAMPLE_LANGUAGES,
   type ExampleLanguage,
-  type PatternExample,
 } from '../data/pattern-examples';
 import type { RunnableLanguage } from '../playground/sandbox';
 import { loadPreferredLanguage, savePreferredLanguage } from '../utils/preferredLanguage';
@@ -15,17 +14,26 @@ function isRunnable(language: ExampleLanguage): language is RunnableLanguage {
   return language === 'typescript' || language === 'python';
 }
 
+/** Not every example exists in every language. */
+export interface CodeExample {
+  snippets: Partial<Record<ExampleLanguage, string>>;
+}
+
 interface CodeExamplesProps {
-  example: PatternExample;
+  example: CodeExample;
 }
 
 export function CodeExamples({ example }: CodeExamplesProps) {
-  const [language, setLanguage] = useState<ExampleLanguage>(loadPreferredLanguage);
+  const languages = EXAMPLE_LANGUAGES.filter(({ id }) => id in example.snippets);
+  const [language, setLanguage] = useState<ExampleLanguage>(() => {
+    const preferred = loadPreferredLanguage();
+    return preferred in example.snippets ? preferred : languages[0].id;
+  });
   const [isPlaygroundOpen, setIsPlaygroundOpen] = useState(false);
   // Edits are kept per language so switching tabs does not discard them.
   const [drafts, setDrafts] = useState<Partial<Record<ExampleLanguage, string>>>({});
-  const activeMeta = EXAMPLE_LANGUAGES.find(({ id }) => id === language)!;
-  const source = example.snippets[language];
+  const activeMeta = languages.find(({ id }) => id === language)!;
+  const source = example.snippets[language]!;
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const tabRefSetters = useRef<Array<(node: HTMLButtonElement | null) => void>>(
     [],
@@ -48,9 +56,9 @@ export function CodeExamples({ example }: CodeExamplesProps) {
   };
 
   const focusTabAt = (index: number) => {
-    const count = EXAMPLE_LANGUAGES.length;
+    const count = languages.length;
     const nextIndex = (index + count) % count;
-    selectLanguage(EXAMPLE_LANGUAGES[nextIndex].id);
+    selectLanguage(languages[nextIndex].id);
     tabRefs.current[nextIndex]?.focus();
   };
 
@@ -73,7 +81,7 @@ export function CodeExamples({ example }: CodeExamplesProps) {
         break;
       case 'End':
         event.preventDefault();
-        focusTabAt(EXAMPLE_LANGUAGES.length - 1);
+        focusTabAt(languages.length - 1);
         break;
       default:
         break;
@@ -87,7 +95,7 @@ export function CodeExamples({ example }: CodeExamplesProps) {
         role="tablist"
         aria-label="Example language"
       >
-        {EXAMPLE_LANGUAGES.map((meta, index) => (
+        {languages.map((meta, index) => (
           <button
             key={meta.id}
             ref={getTabRefSetter(index)}

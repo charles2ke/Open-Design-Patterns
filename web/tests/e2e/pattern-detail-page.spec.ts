@@ -38,7 +38,7 @@ test('related pattern links navigate between detail pages', async ({
 }) => {
   await page.goto('/#/patterns/observer');
 
-  await page.getByRole('link', { name: 'Mediator' }).click();
+  await page.getByRole('link', { name: 'Mediator', exact: true }).click();
 
   await expect(page).toHaveURL(/#\/patterns\/mediator$/);
   await expect(

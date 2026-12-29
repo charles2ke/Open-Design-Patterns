@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Header } from './Header';
+import { recordQuizResult, type QuizId, type QuizOutcome } from '../progress/progress';
 import { shuffle } from '../utils/shuffle';
 
 export interface QuizOption {
@@ -16,6 +17,8 @@ export interface QuizQuestion {
 }
 
 export interface QuizGameProps {
+  /** Identifies the quiz in the saved progress history. */
+  quizId: QuizId;
   title: string;
   subtitle: string;
   ariaLabel: string;
@@ -77,6 +80,7 @@ function removedByFiftyFifty(question: QuizQuestion): string[] {
 }
 
 export function QuizGame({
+  quizId,
   title,
   subtitle,
   ariaLabel,
@@ -110,6 +114,19 @@ export function QuizGame({
     (option) => !removedOptionIds.includes(option.id),
   );
 
+  const recordResult = useCallback(
+    (outcome: QuizOutcome, correct: number) => {
+      recordQuizResult({
+        quiz: quizId,
+        outcome,
+        correct,
+        total: PRIZES.length,
+        finishedAt: new Date().toISOString(),
+      });
+    },
+    [quizId],
+  );
+
   useEffect(() => {
     if (gameState !== 'playing') return undefined;
 
@@ -126,7 +143,8 @@ export function QuizGame({
     setWinnings(winningsForLoss(questionIndex));
     setTimedOut(true);
     setGameState('lost');
-  }, [gameState, questionIndex, secondsLeft]);
+    recordResult('timeout', questionIndex);
+  }, [gameState, questionIndex, recordResult, secondsLeft]);
 
   function handleFiftyFifty() {
     const removed = removedByFiftyFifty(question);
@@ -150,6 +168,7 @@ export function QuizGame({
     if (isCorrect && questionIndex === questions.length - 1) {
       setWinnings(PRIZES[questionIndex]);
       setGameState('won');
+      recordResult('won', questions.length);
       return;
     }
 
@@ -166,6 +185,7 @@ export function QuizGame({
 
     setWinnings(winningsForLoss(questionIndex));
     setGameState('lost');
+    recordResult('lost', questionIndex);
   }
 
   function restartGame() {

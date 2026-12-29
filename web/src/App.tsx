@@ -1,110 +1,90 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
-import { BestPracticesPage } from './pages/BestPracticesPage';
-import { AlgorithmsDataStructuresPage } from './pages/AlgorithmsDataStructuresPage';
-import { IndexPage } from './pages/IndexPage';
-import { InterviewQuestionsPage } from './pages/InterviewQuestionsPage';
+import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Nav } from './components/Nav';
 import { RouteErrorBoundary } from './components/RouteErrorBoundary';
 import { SiteFooter } from './components/SiteFooter';
-import {
-  ALGORITHMS_DATA_STRUCTURES_HASH,
-  ALGORITHMS_QUIZ_HASH,
-  BEST_PRACTICES_HASH,
-  BEST_PRACTICES_QUIZ_HASH,
-  INTERVIEW_QUESTIONS_HASH,
-  QUIZ_HASH,
-  isSystemDesignHash,
-  patternSlugFromHash,
-} from './routes';
-import { QuizPage } from './pages/QuizPage';
-import { PatternDetailPage } from './pages/PatternDetailPage';
+import { AlgorithmsDataStructuresPage } from './pages/AlgorithmsDataStructuresPage';
 import { AlgorithmsQuizPage } from './pages/AlgorithmsQuizPage';
+import { BestPracticesPage } from './pages/BestPracticesPage';
 import { BestPracticesQuizPage } from './pages/BestPracticesQuizPage';
+import { IndexPage } from './pages/IndexPage';
+import { InterviewQuestionsPage } from './pages/InterviewQuestionsPage';
+import { QuizPage } from './pages/QuizPage';
+import { resolveRoute, type Page } from './routes';
 
-// The system design content is large, so it ships in its own chunk that loads on first visit.
+// Pages with a lot of content ship in their own chunks that load on first visit.
+const PatternDetailPage = lazy(() =>
+  import('./pages/PatternDetailPage').then((module) => ({ default: module.PatternDetailPage })),
+);
+const ProgressPage = lazy(() =>
+  import('./pages/ProgressPage').then((module) => ({ default: module.ProgressPage })),
+);
 const SystemDesignPage = lazy(() =>
   import('./pages/SystemDesignPage').then((module) => ({ default: module.SystemDesignPage })),
 );
 
+const PAGES: Record<Page, (slug: string) => ReactNode> = {
+  index: () => <IndexPage />,
+  pattern: (slug) => <PatternDetailPage slug={slug} />,
+  'best-practices': () => <BestPracticesPage />,
+  quiz: () => <QuizPage />,
+  'algorithms-quiz': () => <AlgorithmsQuizPage />,
+  'best-practices-quiz': () => <BestPracticesQuizPage />,
+  'algorithms-data-structures': () => <AlgorithmsDataStructuresPage />,
+  'interview-questions': () => <InterviewQuestionsPage />,
+  'system-design': () => <SystemDesignPage />,
+  progress: () => <ProgressPage />,
+};
+
 function useHashRoute() {
-  const [hash, setHash] = useState(() => window.location.hash);
+  const [route, setRoute] = useState(() => resolveRoute(window.location.hash));
 
   useEffect(() => {
-    const handler = () => setHash(window.location.hash);
+    const handler = () => setRoute(resolveRoute(window.location.hash));
     window.addEventListener('hashchange', handler);
     return () => window.removeEventListener('hashchange', handler);
   }, []);
 
-  return hash;
+  return route;
+}
+
+/**
+ * Following a link to another page starts at the top. History entries are marked once shown, so
+ * Back and Forward keep the position the browser restores.
+ */
+function useScrollToTop(routeKey: string) {
+  const previousKey = useRef(routeKey);
+
+  useEffect(() => {
+    if (previousKey.current !== routeKey && window.history.state === null) {
+      window.scrollTo(0, 0);
+    }
+    previousKey.current = routeKey;
+    window.history.replaceState({ visited: true }, '');
+  }, [routeKey]);
 }
 
 export function App() {
-  const hash = useHashRoute();
-  const patternSlug = patternSlugFromHash(hash);
-  const isAlgorithmsQuiz = hash === ALGORITHMS_QUIZ_HASH;
-  const isBestPracticesQuiz = hash === BEST_PRACTICES_QUIZ_HASH;
-  const isQuiz = hash === QUIZ_HASH || hash.startsWith(`${QUIZ_HASH}/`);
-  const isBestPractices =
-    hash === BEST_PRACTICES_HASH || hash.startsWith(`${BEST_PRACTICES_HASH}/`);
-  const isAlgorithmsDataStructures =
-    hash === ALGORITHMS_DATA_STRUCTURES_HASH ||
-    hash.startsWith(`${ALGORITHMS_DATA_STRUCTURES_HASH}/`);
-  const isInterviewQuestions = hash === INTERVIEW_QUESTIONS_HASH;
-  const isSystemDesign = isSystemDesignHash(hash);
+  const { page, slug } = useHashRoute();
+  const routeKey = `${page}/${slug ?? ''}`;
+  useScrollToTop(routeKey);
 
   return (
     <>
-      <Nav
-        currentPage={
-          patternSlug !== null
-            ? 'index'
-            : isAlgorithmsQuiz
-            ? 'algorithms-quiz'
-            : isBestPracticesQuiz
-              ? 'best-practices-quiz'
-              : isQuiz
-                ? 'quiz'
-                : isBestPractices
-                  ? 'best-practices'
-                  : isAlgorithmsDataStructures
-                    ? 'algorithms-data-structures'
-                    : isInterviewQuestions
-                      ? 'interview-questions'
-                      : isSystemDesign
-                        ? 'system-design'
-                        : 'index'
-        }
-      />
+      <Nav currentPage={page === 'pattern' ? 'index' : page} />
       <div className="app-content">
-        {patternSlug !== null ? (
-          <PatternDetailPage slug={patternSlug} />
-        ) : isAlgorithmsQuiz ? (
-          <AlgorithmsQuizPage />
-        ) : isBestPracticesQuiz ? (
-          <BestPracticesQuizPage />
-        ) : isQuiz ? (
-          <QuizPage />
-        ) : isBestPractices ? (
-          <BestPracticesPage />
-        ) : isAlgorithmsDataStructures ? (
-          <AlgorithmsDataStructuresPage />
-        ) : isInterviewQuestions ? (
-          <InterviewQuestionsPage />
-        ) : isSystemDesign ? (
-          <RouteErrorBoundary>
-            <Suspense
-              fallback={
-                <main className="route-status">
-                  <p role="status">Loading system design questions…</p>
-                </main>
-              }
-            >
-              <SystemDesignPage />
-            </Suspense>
-          </RouteErrorBoundary>
-        ) : (
-          <IndexPage />
-        )}
+        <RouteErrorBoundary key={page}>
+          <Suspense
+            fallback={
+              <main className="route-status">
+                <p role="status">
+                  {page === 'system-design' ? 'Loading system design questions…' : 'Loading…'}
+                </p>
+              </main>
+            }
+          >
+            {PAGES[page](slug ?? '')}
+          </Suspense>
+        </RouteErrorBoundary>
       </div>
       <SiteFooter />
     </>

@@ -117,4 +117,12 @@ describe('CodeExamples', () => {
     await user.click(screen.getByRole('button', { name: 'Close playground' }));
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
   });
+
+  it('offers only the languages an example has', () => {
+    render(<CodeExamples example={{ snippets: { typescript: 'const answer = 42;' } }} />);
+
+    expect(screen.getByRole('tab', { name: 'TypeScript', selected: true })).toBeInTheDocument();
+    expect(screen.getAllByRole('tab')).toHaveLength(1);
+    expect(screen.getByText('const answer = 42;')).toBeInTheDocument();
+  });
 });

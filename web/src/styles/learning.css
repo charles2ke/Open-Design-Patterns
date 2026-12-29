@@ -96,3 +96,151 @@
   font-size: 0.85rem;
   line-height: 1.5;
 }
+
+.progress-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 0.75rem 0;
+}
+
+.language-select {
+  min-height: 2.75rem;
+  padding: 0.4rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.85rem;
+}
+
+.main-nav__menu {
+  max-height: calc(100vh - 6rem);
+  overflow-y: auto;
+}
+
+.main-nav__link {
+  flex-shrink: 0;
+}
+
+.notice {
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--danger);
+  border-radius: 0.6rem;
+}
+
+.progress-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.progress-list__item {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  padding: 0.35rem 0;
+}
+
+.progress-list__item progress {
+  width: min(100%, 16rem);
+  accent-color: var(--accent);
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.table-scroll table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.table-scroll th,
+.table-scroll td {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.diagram {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.diagram svg {
+  display: block;
+  margin: 0 auto;
+}
+
+.diagram__box {
+  fill: var(--code-bg);
+  stroke: var(--accent);
+  stroke-width: 1.5;
+}
+
+.diagram__box--abstract {
+  stroke-dasharray: 5 4;
+}
+
+.diagram__name {
+  fill: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.diagram__member {
+  fill: var(--muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+}
+
+.diagram__link {
+  stroke: var(--muted);
+  stroke-width: 1.5;
+}
+
+.diagram__link--implements {
+  stroke-dasharray: 5 4;
+}
+
+.diagram__arrow {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.5;
+}
+
+.diagram__triangle {
+  fill: var(--surface);
+  stroke: var(--muted);
+}
+
+.diagram__note {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.pattern-detail__section h2:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+@media (max-width: 24rem) {
+  .main-nav {
+    gap: 0.5rem;
+    padding-inline: 1rem;
+  }
+}

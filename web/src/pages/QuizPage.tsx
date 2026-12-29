@@ -216,6 +216,7 @@ const QUESTIONS: QuizQuestion[] = [
 export function QuizPage() {
   return (
     <QuizGame
+      quizId="patterns"
       title="Who Wants to Be a Pattern Architect?"
       subtitle="A modern millionaire-style challenge about design patterns."
       ariaLabel="Design patterns quiz"

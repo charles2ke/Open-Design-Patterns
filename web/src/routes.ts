@@ -11,6 +11,60 @@ export const BEST_PRACTICES_QUIZ_HASH = '#/quiz/best-practices';
 export const INTERVIEW_QUESTIONS_HASH = '#/interview-questions';
 export const SYSTEM_DESIGN_HASH = '#/system-design';
 export const PATTERNS_HASH = '#/patterns';
+export const PROGRESS_HASH = '#/progress';
+
+export type Page =
+  | 'index'
+  | 'pattern'
+  | 'best-practices'
+  | 'quiz'
+  | 'algorithms-quiz'
+  | 'best-practices-quiz'
+  | 'algorithms-data-structures'
+  | 'interview-questions'
+  | 'system-design'
+  | 'progress';
+
+export interface Route {
+  page: Page;
+  /** Set on detail pages only. */
+  slug: string | null;
+}
+
+interface RouteRule {
+  hash: string;
+  page: Page;
+  /** Also matches everything below the hash, such as `#/best-practices/backend`. */
+  isPrefix?: boolean;
+}
+
+/** The first match wins, so specific hashes come before the prefixes that contain them. */
+const ROUTE_RULES: RouteRule[] = [
+  { hash: ALGORITHMS_QUIZ_HASH, page: 'algorithms-quiz' },
+  { hash: BEST_PRACTICES_QUIZ_HASH, page: 'best-practices-quiz' },
+  { hash: QUIZ_HASH, page: 'quiz', isPrefix: true },
+  { hash: BEST_PRACTICES_HASH, page: 'best-practices', isPrefix: true },
+  { hash: ALGORITHMS_DATA_STRUCTURES_HASH, page: 'algorithms-data-structures', isPrefix: true },
+  { hash: INTERVIEW_QUESTIONS_HASH, page: 'interview-questions' },
+  { hash: PROGRESS_HASH, page: 'progress' },
+];
+
+/** Decides which page a hash shows. Unknown hashes show the index. */
+export function resolveRoute(hash: string): Route {
+  const patternSlug = patternSlugFromHash(hash);
+  if (patternSlug !== null) {
+    return { page: 'pattern', slug: patternSlug };
+  }
+  if (isSystemDesignHash(hash)) {
+    return { page: 'system-design', slug: null };
+  }
+  const rule = ROUTE_RULES.find(
+    (candidate) =>
+      hash === candidate.hash ||
+      (candidate.isPrefix === true && hash.startsWith(`${candidate.hash}/`)),
+  );
+  return { page: rule?.page ?? 'index', slug: null };
+}
 
 /** Hash for a single pattern's detail page. */
 export function patternDetailHash(slug: string): string {

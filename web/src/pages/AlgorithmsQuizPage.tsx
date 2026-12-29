@@ -186,6 +186,7 @@ const QUESTIONS: QuizQuestion[] = [
 export function AlgorithmsQuizPage() {
   return (
     <QuizGame
+      quizId="algorithms"
       title="Who Wants to Be an Algorithms Ace?"
       subtitle="A millionaire-style challenge about algorithms and data structures."
       ariaLabel="Algorithms and data structures quiz"
