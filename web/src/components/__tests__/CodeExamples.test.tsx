@@ -10,6 +10,7 @@ const example: PatternExample = {
     csharp: 'var csharp = 1;',
     java: 'int java = 1;',
     react: 'const react = 1;',
+    typescript: 'const typescript: number = 1;',
     python: 'python = 1',
     go: 'go := 1',
     rust: 'let rust = 1;',
@@ -95,5 +96,25 @@ describe('CodeExamples', () => {
       'aria-selected',
       'true',
     );
+  });
+
+  it('opens an editor for runnable languages and keeps edits per language', async () => {
+    const user = userEvent.setup();
+    render(<CodeExamples example={example} />);
+    expect(screen.queryByRole('button', { name: /Edit and run/ })).not.toBeInTheDocument();
+    expect(screen.getByText(/C# examples are read-only/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('tab', { name: 'TypeScript' }));
+    await user.click(screen.getByRole('button', { name: /Edit and run/ }));
+    const editor = await screen.findByRole('textbox', { name: 'Edit the TypeScript example' });
+    await user.type(editor, ' // mine');
+
+    await user.click(screen.getByRole('tab', { name: 'Python' }));
+    expect(screen.getByRole('textbox')).toHaveValue('python = 1');
+    await user.click(screen.getByRole('tab', { name: 'TypeScript' }));
+    expect(screen.getByRole('textbox')).toHaveValue('const typescript: number = 1; // mine');
+
+    await user.click(screen.getByRole('button', { name: 'Close playground' }));
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
   });
 });

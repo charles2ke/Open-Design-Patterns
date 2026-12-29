@@ -12,7 +12,7 @@ const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(scriptDir, '..');
 const readmePath = path.join(repoRoot, 'README.md');
 const startHeading = '## Gang of Four (GoF) Design Patterns';
-const examplesHeading = '## Example Code (C#, Java, React, Python, Go, Rust)';
+const examplesHeading = `## Example Code (${EXAMPLE_LANGUAGES.map(({ label }) => label).join(', ')})`;
 const endHeading = '## Quick Pattern Selection Guide';
 
 function buildCatalogSection(): string {

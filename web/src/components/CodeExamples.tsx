@@ -1,18 +1,31 @@
-import { useCallback, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useRef, useState } from 'react';
 import {
   EXAMPLE_LANGUAGES,
   type ExampleLanguage,
   type PatternExample,
 } from '../data/pattern-examples';
+import type { RunnableLanguage } from '../playground/sandbox';
+import { loadPreferredLanguage, savePreferredLanguage } from '../utils/preferredLanguage';
+
+const Playground = lazy(() =>
+  import('./Playground').then((module) => ({ default: module.Playground })),
+);
+
+function isRunnable(language: ExampleLanguage): language is RunnableLanguage {
+  return language === 'typescript' || language === 'python';
+}
 
 interface CodeExamplesProps {
   example: PatternExample;
 }
 
 export function CodeExamples({ example }: CodeExamplesProps) {
-  const [language, setLanguage] = useState<ExampleLanguage>(
-    EXAMPLE_LANGUAGES[0].id,
-  );
+  const [language, setLanguage] = useState<ExampleLanguage>(loadPreferredLanguage);
+  const [isPlaygroundOpen, setIsPlaygroundOpen] = useState(false);
+  // Edits are kept per language so switching tabs does not discard them.
+  const [drafts, setDrafts] = useState<Partial<Record<ExampleLanguage, string>>>({});
+  const activeMeta = EXAMPLE_LANGUAGES.find(({ id }) => id === language)!;
+  const source = example.snippets[language];
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
   const tabRefSetters = useRef<Array<(node: HTMLButtonElement | null) => void>>(
     [],
@@ -29,10 +42,15 @@ export function CodeExamples({ example }: CodeExamplesProps) {
     return setter;
   }, []);
 
+  const selectLanguage = (next: ExampleLanguage) => {
+    setLanguage(next);
+    savePreferredLanguage(next);
+  };
+
   const focusTabAt = (index: number) => {
     const count = EXAMPLE_LANGUAGES.length;
     const nextIndex = (index + count) % count;
-    setLanguage(EXAMPLE_LANGUAGES[nextIndex].id);
+    selectLanguage(EXAMPLE_LANGUAGES[nextIndex].id);
     tabRefs.current[nextIndex]?.focus();
   };
 
@@ -80,7 +98,7 @@ export function CodeExamples({ example }: CodeExamplesProps) {
             aria-selected={language === meta.id}
             aria-controls="code-examples-panel"
             tabIndex={language === meta.id ? 0 : -1}
-            onClick={() => setLanguage(meta.id)}
+            onClick={() => selectLanguage(meta.id)}
             onKeyDown={(event) => handleKeyDown(event, index)}
           >
             {meta.label}
@@ -94,8 +112,37 @@ export function CodeExamples({ example }: CodeExamplesProps) {
         aria-labelledby={`code-tab-${language}`}
         tabIndex={0}
       >
-        <code>{example.snippets[language]}</code>
+        <code>{source}</code>
       </pre>
+      {isRunnable(language) ? (
+        <>
+          <button
+            type="button"
+            className="button code-examples__run"
+            aria-expanded={isPlaygroundOpen}
+            onClick={() => setIsPlaygroundOpen((open) => !open)}
+          >
+            {isPlaygroundOpen ? 'Close playground' : 'Edit and run in your browser'}
+          </button>
+          {isPlaygroundOpen ? (
+            <Suspense fallback={<p>Loading the playground…</p>}>
+              <Playground
+                key={language}
+                language={language}
+                label={activeMeta.label}
+                source={source}
+                code={drafts[language] ?? source}
+                onCodeChange={(code) => setDrafts((current) => ({ ...current, [language]: code }))}
+              />
+            </Suspense>
+          ) : null}
+        </>
+      ) : (
+        <p className="code-examples__note">
+          {activeMeta.label} examples are read-only here. TypeScript and Python can be edited and
+          run in your browser.
+        </p>
+      )}
     </div>
   );
 }

@@ -16,7 +16,7 @@ patterns, algorithms & data structures, and engineering best practices.
 
 Every card in the catalog links to `#/patterns/<slug>`, a detail page with the
 pattern's participants, trade-offs, common pitfalls and related patterns. Every
-page also shows code examples in C#, Java, React, Python, Go and Rust. The
+page also shows code examples in C#, Java, React, TypeScript, Python, Go and Rust. The
 snippets live in
 [`src/data/pattern-examples.ts`](src/data/pattern-examples.ts) and are also
 rendered into the root `README.md` by `scripts/generate-readme.ts`, so the site

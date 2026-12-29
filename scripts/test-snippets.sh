@@ -1,9 +1,13 @@
 #!/usr/bin/env bash
-# Extracts the tested snippets from web/src/data/pattern-examples.ts and runs their tests.
-# Needs Node.js, Go, Python 3 and the .NET SDK. CI runs this in the "Code Example Tests" job.
+# Compiles every published code sample, then runs the tests for the snippets that have them.
+# Needs Node.js 22.18+, Go 1.23+, Python 3, the .NET SDK, JDK 17+ and Rust, plus `npm ci` in web/.
+# CI runs this in the "Code Example Tests" job.
 set -euo pipefail
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
+
+echo "== Every published sample compiles"
+npx --yes tsx scripts/verify-examples.ts
 
 npx --yes tsx scripts/extract-snippets.ts
 

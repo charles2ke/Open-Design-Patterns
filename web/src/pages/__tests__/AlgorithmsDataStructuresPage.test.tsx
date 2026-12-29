@@ -82,4 +82,15 @@ describe('AlgorithmsDataStructuresPage', () => {
     expect(mergeSortExample, 'Expected merge sort example to be rendered').toBeDefined();
     expect(mergeSortExample!.textContent).not.toContain('shift()');
   });
+
+  it('only shows code samples that run', () => {
+    const { container } = render(<AlgorithmsDataStructuresPage />);
+    const samples = [...container.querySelectorAll('pre')];
+
+    expect(samples.length).toBeGreaterThan(20);
+    for (const sample of samples) {
+      const code = sample.textContent!;
+      expect(() => new Function(code)(), code).not.toThrow();
+    }
+  });
 });

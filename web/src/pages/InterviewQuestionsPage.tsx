@@ -32,6 +32,7 @@ function QuestionCard({ question, index }: { question: InterviewQuestion; index:
         <figure className="interview-page__example">
           <figcaption className="interview-page__example-label">
             {question.code.label}
+            {question.code.unverified ? ' (not checked in CI)' : null}
           </figcaption>
           <pre>
             <code>{question.code.code}</code>

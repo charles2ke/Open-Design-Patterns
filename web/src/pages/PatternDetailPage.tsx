@@ -142,7 +142,7 @@ export function PatternDetailPage({
           aria-labelledby="pattern-detail-examples-title"
         >
           <h2 id="pattern-detail-examples-title">Code examples</h2>
-          <CodeExamples example={example} />
+          <CodeExamples key={pattern.slug} example={example} />
         </section>
       ) : null}
 

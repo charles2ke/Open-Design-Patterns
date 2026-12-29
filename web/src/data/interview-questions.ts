@@ -8,6 +8,8 @@ export interface SolutionSection {
 export interface InterviewCodeSample {
   label: string;
   code: string;
+  /** Set when CI cannot check the sample (see `scripts/verify-examples.ts`); shown to readers. */
+  unverified?: boolean;
 }
 
 export interface InterviewQuestion {
@@ -65,7 +67,9 @@ export const interviewQuestions: InterviewQuestion[] = [
     ],
     code: {
       label: 'Java: holder idiom, volatile double-checked locking and DI-friendly usage',
-      code: `public final class Config {
+      code: `import java.time.Clock;
+
+public final class Config {
     private Config() { /* load once */ }
 
     // 1. Holder idiom: lazy + thread-safe via class-loading guarantees.
@@ -779,6 +783,7 @@ async function shorten(allocator: IdAllocator, url: string, kv: Map<string, stri
     ],
     code: {
       label: 'Redis Lua: atomic token bucket',
+      unverified: true,
       code: `-- KEYS[1] = bucket key, ARGV[1] = capacity, ARGV[2] = refill tokens per second
 -- Returns {allowed (1/0), remaining tokens}
 -- Requires Redis 5+ (effects replication allows TIME before writes).
