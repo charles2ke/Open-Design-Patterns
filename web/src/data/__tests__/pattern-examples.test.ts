@@ -62,4 +62,17 @@ describe('pattern examples dataset', () => {
 
     expect(output.at(-1)).toBe('Hello');
   });
+
+  it('exports HTML table cells as text without changing the table structure', () => {
+    const source = findPatternExample('template-method')?.snippets.typescript ?? '';
+    const cells = ['</td><td>extra', '<img src=x onerror=alert(1)>', '&lt; & >', 'normal'];
+    const output = runTypeScript(
+      `${source}\nconsole.log(new HtmlExporter().export([${JSON.stringify(cells)}]));`,
+    );
+    const document = new DOMParser().parseFromString(output.at(-1) ?? '', 'text/html');
+    const renderedCells = [...document.querySelectorAll('td')];
+
+    expect(renderedCells.map((cell) => cell.textContent)).toEqual(cells);
+    expect(document.querySelector('img')).toBeNull();
+  });
 });

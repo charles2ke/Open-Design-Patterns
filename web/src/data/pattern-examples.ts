@@ -2988,7 +2988,11 @@ class CsvExporter extends ReportExporter {
 }
 class HtmlExporter extends ReportExporter {
   protected override header() { return "<table>"; }
-  protected formatRow(row: string[]) { return "  <tr>" + row.map((cell) => "<td>" + cell + "</td>").join("") + "</tr>"; }
+  protected formatRow(row: string[]) {
+    return "  <tr>" + row.map((cell) =>
+      "<td>" + cell.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;") + "</td>"
+    ).join("") + "</tr>";
+  }
   protected override footer() { return "</table>"; }
 }
 
