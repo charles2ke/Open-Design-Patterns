@@ -64,6 +64,9 @@ describe('App', () => {
     ['#/architecture/saga', 'Saga'],
     ['#/code-smells', 'Code Smells'],
     ['#/refactoring', 'Refactoring'],
+    ['#/pattern-map', 'Pattern Map'],
+    ['#/flashcards', 'Flashcards'],
+    ['#/cheat-sheet', 'Cheat Sheet'],
   ])('renders %s', async (hash, heading) => {
     window.location.hash = hash;
     render(<App />);

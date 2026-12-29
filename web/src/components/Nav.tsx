@@ -10,8 +10,11 @@ import {
   ARCHITECTURE_HASH,
   BEST_PRACTICES_HASH,
   BEST_PRACTICES_QUIZ_HASH,
+  CHEAT_SHEET_HASH,
   CODE_SMELLS_HASH,
+  FLASHCARDS_HASH,
   INTERVIEW_QUESTIONS_HASH,
+  PATTERN_MAP_HASH,
   PROGRESS_HASH,
   QUIZ_HASH,
   REFACTORING_HASH,
@@ -37,6 +40,7 @@ interface NavGroup {
 
 const LINKS: NavLink[] = [
   { page: 'index', href: '#/', label: 'nav.patterns' },
+  { page: 'pattern-map', href: PATTERN_MAP_HASH, label: 'nav.map' },
   { page: 'architecture', href: ARCHITECTURE_HASH, label: 'nav.architecture' },
   { page: 'code-smells', href: CODE_SMELLS_HASH, label: 'nav.smells' },
   { page: 'refactoring', href: REFACTORING_HASH, label: 'nav.refactoring' },
@@ -54,7 +58,11 @@ const GROUPS: NavGroup[] = [
   {
     id: 'study',
     label: 'nav.study',
-    links: [{ page: 'progress', href: PROGRESS_HASH, label: 'nav.progress' }],
+    links: [
+      { page: 'progress', href: PROGRESS_HASH, label: 'nav.progress' },
+      { page: 'flashcards', href: FLASHCARDS_HASH, label: 'nav.flashcards' },
+      { page: 'cheat-sheet', href: CHEAT_SHEET_HASH, label: 'nav.cheatSheet' },
+    ],
   },
   {
     id: 'quizzes',

@@ -21,6 +21,15 @@ const ProgressPage = lazy(() =>
 const SystemDesignPage = lazy(() =>
   import('./pages/SystemDesignPage').then((module) => ({ default: module.SystemDesignPage })),
 );
+const PatternMapPage = lazy(() =>
+  import('./pages/PatternMapPage').then((module) => ({ default: module.PatternMapPage })),
+);
+const FlashcardsPage = lazy(() =>
+  import('./pages/FlashcardsPage').then((module) => ({ default: module.FlashcardsPage })),
+);
+const CheatSheetPage = lazy(() =>
+  import('./pages/CheatSheetPage').then((module) => ({ default: module.CheatSheetPage })),
+);
 const TopicPage = lazy(() =>
   import('./pages/TopicPage').then((module) => ({ default: module.TopicPage })),
 );
@@ -36,6 +45,9 @@ const PAGES: Record<Page, (slug: string) => ReactNode> = {
   'interview-questions': () => <InterviewQuestionsPage />,
   'system-design': () => <SystemDesignPage />,
   progress: () => <ProgressPage />,
+  'pattern-map': () => <PatternMapPage />,
+  flashcards: () => <FlashcardsPage />,
+  'cheat-sheet': () => <CheatSheetPage />,
   architecture: (slug) => <TopicPage section="architecture" slug={slug} />,
   'code-smells': (slug) => <TopicPage section="code-smells" slug={slug} />,
   refactoring: (slug) => <TopicPage section="refactoring" slug={slug} />,

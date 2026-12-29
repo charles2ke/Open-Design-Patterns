@@ -15,6 +15,9 @@ export const PROGRESS_HASH = '#/progress';
 export const ARCHITECTURE_HASH = '#/architecture';
 export const CODE_SMELLS_HASH = '#/code-smells';
 export const REFACTORING_HASH = '#/refactoring';
+export const PATTERN_MAP_HASH = '#/pattern-map';
+export const FLASHCARDS_HASH = '#/flashcards';
+export const CHEAT_SHEET_HASH = '#/cheat-sheet';
 
 /** Catalogues with an overview page and one page per entry. */
 export type CatalogPage = 'architecture' | 'code-smells' | 'refactoring';
@@ -30,6 +33,9 @@ export type Page =
   | 'interview-questions'
   | 'system-design'
   | 'progress'
+  | 'pattern-map'
+  | 'flashcards'
+  | 'cheat-sheet'
   | CatalogPage;
 
 export interface Route {
@@ -54,6 +60,9 @@ const ROUTE_RULES: RouteRule[] = [
   { hash: ALGORITHMS_DATA_STRUCTURES_HASH, page: 'algorithms-data-structures', isPrefix: true },
   { hash: INTERVIEW_QUESTIONS_HASH, page: 'interview-questions' },
   { hash: PROGRESS_HASH, page: 'progress' },
+  { hash: PATTERN_MAP_HASH, page: 'pattern-map' },
+  { hash: FLASHCARDS_HASH, page: 'flashcards' },
+  { hash: CHEAT_SHEET_HASH, page: 'cheat-sheet' },
 ];
 
 const CATALOG_PAGES: CatalogPage[] = ['architecture', 'code-smells', 'refactoring'];
