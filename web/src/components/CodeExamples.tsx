@@ -29,9 +29,13 @@ export class PlaygroundErrorBoundary extends Component<
     return (
       <div className="code-examples__error" role="alert">
         <p>The playground could not be loaded.</p>
-        <a className="button" href={window.location.href}>
+        <button
+          type="button"
+          className="button"
+          onClick={() => window.location.reload()}
+        >
           Reload page
-        </a>
+        </button>
       </div>
     );
   }

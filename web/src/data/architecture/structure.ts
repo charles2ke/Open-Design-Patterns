@@ -90,6 +90,15 @@ class OrderRepository {
   count(): number { return this.rows.size; }
 }
 
+function isOrder(value: unknown): value is Order {
+  if (typeof value !== 'object' || value === null) return false;
+  const order = value as Record<string, unknown>;
+  return typeof order.id === 'string'
+    && order.id.length > 0
+    && typeof order.total === 'number'
+    && Number.isFinite(order.total);
+}
+
 class OrderService {
   private repository: OrderRepository;
   constructor(repository: OrderRepository) { this.repository = repository; }
@@ -104,7 +113,9 @@ class OrderController {
   constructor(service: OrderService) { this.service = service; }
   post(body: string): string {
     try {
-      this.service.place(JSON.parse(body) as Order);
+      const order: unknown = JSON.parse(body);
+      if (!isOrder(order)) throw new Error('Invalid order: id and total are required');
+      this.service.place(order);
       return '201 Created';
     } catch (error) {
       return \`400 \${(error as Error).message}\`;
@@ -116,6 +127,8 @@ const repository = new OrderRepository();
 const controller = new OrderController(new OrderService(repository));
 console.log(controller.post('{"id":"a1","total":30}'));
 console.log(controller.post('{"id":"a2","total":0}'));
+console.log(controller.post('{}'));
+console.log(controller.post('{"id":7,"total":"30"}'));
 console.log('stored orders:', repository.count());`,
   },
   {

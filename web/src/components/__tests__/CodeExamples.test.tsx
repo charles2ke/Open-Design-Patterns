@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { CodeExamples, PlaygroundErrorBoundary } from '../CodeExamples';
 import type { PatternExample } from '../../data/pattern-examples';
 
@@ -17,12 +17,19 @@ const example: PatternExample = {
   },
 };
 
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
 describe('CodeExamples', () => {
-  it('contains playground load failures and offers a reload', () => {
+  it('contains playground load failures and offers a reload', async () => {
+    const user = userEvent.setup();
     function BrokenPlayground(): never {
       throw new Error('chunk unavailable');
     }
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const reload = vi.fn();
+    vi.stubGlobal('location', { ...window.location, reload });
     render(
       <PlaygroundErrorBoundary>
         <BrokenPlayground />
@@ -30,10 +37,8 @@ describe('CodeExamples', () => {
     );
 
     expect(screen.getByRole('alert')).toHaveTextContent('The playground could not be loaded.');
-    expect(screen.getByRole('link', { name: 'Reload page' })).toHaveAttribute(
-      'href',
-      window.location.href,
-    );
+    await user.click(screen.getByRole('button', { name: 'Reload page' }));
+    expect(reload).toHaveBeenCalledTimes(1);
     error.mockRestore();
   });
 
