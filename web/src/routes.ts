@@ -12,6 +12,12 @@ export const INTERVIEW_QUESTIONS_HASH = '#/interview-questions';
 export const SYSTEM_DESIGN_HASH = '#/system-design';
 export const PATTERNS_HASH = '#/patterns';
 export const PROGRESS_HASH = '#/progress';
+export const ARCHITECTURE_HASH = '#/architecture';
+export const CODE_SMELLS_HASH = '#/code-smells';
+export const REFACTORING_HASH = '#/refactoring';
+
+/** Catalogues with an overview page and one page per entry. */
+export type CatalogPage = 'architecture' | 'code-smells' | 'refactoring';
 
 export type Page =
   | 'index'
@@ -23,11 +29,12 @@ export type Page =
   | 'algorithms-data-structures'
   | 'interview-questions'
   | 'system-design'
-  | 'progress';
+  | 'progress'
+  | CatalogPage;
 
 export interface Route {
   page: Page;
-  /** Set on detail pages only. */
+  /** Set on detail pages only. Null on the overview of a catalogue. */
   slug: string | null;
 }
 
@@ -49,11 +56,24 @@ const ROUTE_RULES: RouteRule[] = [
   { hash: PROGRESS_HASH, page: 'progress' },
 ];
 
+const CATALOG_PAGES: CatalogPage[] = ['architecture', 'code-smells', 'refactoring'];
+
+/** The part of the hash after `base/`, without its query. */
+function slugBelow(base: string, hash: string): string | null {
+  return hash.startsWith(`${base}/`) ? hash.slice(base.length + 1).split('?')[0] || null : null;
+}
+
 /** Decides which page a hash shows. Unknown hashes show the index. */
 export function resolveRoute(hash: string): Route {
   const patternSlug = patternSlugFromHash(hash);
   if (patternSlug !== null) {
     return { page: 'pattern', slug: patternSlug };
+  }
+  const catalog = CATALOG_PAGES.find(
+    (page) => hash === `#/${page}` || hash.startsWith(`#/${page}/`),
+  );
+  if (catalog) {
+    return { page: catalog, slug: slugBelow(`#/${catalog}`, hash) };
   }
   if (isSystemDesignHash(hash)) {
     return { page: 'system-design', slug: null };
@@ -73,16 +93,13 @@ export function patternDetailHash(slug: string): string {
 
 /** Extracts the pattern slug from a detail page hash, if present. */
 export function patternSlugFromHash(hash: string): string | null {
-  if (!hash.startsWith(`${PATTERNS_HASH}/`)) {
-    return null;
-  }
-  const slug = hash.slice(`${PATTERNS_HASH}/`.length).split('?')[0];
-  return slug === '' ? null : slug;
+  return slugBelow(PATTERNS_HASH, hash);
 }
 
 export interface IndexFilters {
   query: string;
   category: string;
+  level?: string;
 }
 
 /**
@@ -108,6 +125,7 @@ export function parseIndexFilters(hash: string): IndexFilters {
   return {
     query: params.get('q') ?? '',
     category: params.get('category') ?? 'All',
+    level: params.get('level') ?? undefined,
   };
 }
 
@@ -119,6 +137,9 @@ export function buildIndexHash(filters: IndexFilters): string {
   }
   if (filters.category !== 'All') {
     params.set('category', filters.category);
+  }
+  if (filters.level !== undefined) {
+    params.set('level', filters.level);
   }
   const search = params.toString();
   return search === '' ? '#/' : `#/?${search}`;

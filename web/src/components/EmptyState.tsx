@@ -1,17 +1,20 @@
+import type { ReactNode } from 'react';
+import { Text } from './Text';
+
 interface EmptyStateProps {
   onReset: () => void;
-  message?: string;
+  message?: ReactNode;
 }
 
 export function EmptyState({
   onReset,
-  message = 'No patterns match your filters.',
+  message = <Text id="search.empty" />,
 }: EmptyStateProps) {
   return (
     <section className="empty-state">
       <p>{message}</p>
       <button type="button" className="empty-state__reset" onClick={onReset}>
-        Clear filters
+        <Text id="search.clear" />
       </button>
     </section>
   );

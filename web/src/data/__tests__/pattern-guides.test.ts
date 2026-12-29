@@ -2,14 +2,18 @@ import { describe, expect, it } from 'vitest';
 import type { PatternGuide } from '../../types/pattern-guide';
 import { layoutDiagram, type Line, type Rect } from '../../utils/diagramLayout';
 import { patternTitles } from '../../i18n/messages';
+import { architecturePatterns } from '../architecture';
 import { findPatternGuide, patternGuides } from '../pattern-guides';
 import { patterns } from '../patterns';
 import { findTopic } from '../topics';
 
-const guides: [string, PatternGuide][] = patternGuides.map((guide) => [
-  `patterns/${guide.slug}`,
-  guide,
-]);
+const guides: [string, PatternGuide][] = [
+  ...patternGuides.map((guide): [string, PatternGuide] => [`patterns/${guide.slug}`, guide]),
+  ...architecturePatterns.map((guide): [string, PatternGuide] => [
+    `architecture/${guide.slug}`,
+    guide,
+  ]),
+];
 
 /** Widest monospace text that fits in a box at the diagram's font size. */
 const MAX_MEMBER_LENGTH = 25;

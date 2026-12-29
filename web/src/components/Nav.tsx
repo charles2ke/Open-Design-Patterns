@@ -7,11 +7,14 @@ import { useTranslation } from '../i18n/useTranslation';
 import {
   ALGORITHMS_DATA_STRUCTURES_HASH,
   ALGORITHMS_QUIZ_HASH,
+  ARCHITECTURE_HASH,
   BEST_PRACTICES_HASH,
   BEST_PRACTICES_QUIZ_HASH,
+  CODE_SMELLS_HASH,
   INTERVIEW_QUESTIONS_HASH,
   PROGRESS_HASH,
   QUIZ_HASH,
+  REFACTORING_HASH,
   SYSTEM_DESIGN_HASH,
   type Page,
 } from '../routes';
@@ -34,6 +37,9 @@ interface NavGroup {
 
 const LINKS: NavLink[] = [
   { page: 'index', href: '#/', label: 'nav.patterns' },
+  { page: 'architecture', href: ARCHITECTURE_HASH, label: 'nav.architecture' },
+  { page: 'code-smells', href: CODE_SMELLS_HASH, label: 'nav.smells' },
+  { page: 'refactoring', href: REFACTORING_HASH, label: 'nav.refactoring' },
   { page: 'best-practices', href: BEST_PRACTICES_HASH, label: 'nav.bestPractices' },
   {
     page: 'algorithms-data-structures',

@@ -1,20 +1,29 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { PATTERN_CATEGORIES, type Pattern } from '../types/pattern';
-import { filterPatterns, type CategoryFilter } from '../utils/filterPatterns';
+import { PATTERN_LEVELS } from '../data/pattern-levels';
+import {
+  ANY_LEVEL,
+  filterPatterns,
+  type CategoryFilter,
+  type LevelFilter,
+} from '../utils/filterPatterns';
 import { buildIndexHash, isIndexHash, parseIndexFilters } from '../routes';
 
 export interface UsePatternFilterResult {
   query: string;
   category: CategoryFilter;
+  level: LevelFilter;
   visiblePatterns: Pattern[];
   setQuery: (query: string) => void;
   setCategory: (category: CategoryFilter) => void;
+  setLevel: (level: LevelFilter) => void;
   reset: () => void;
 }
 
 interface Filters {
   query: string;
   category: CategoryFilter;
+  level: LevelFilter;
 }
 
 function toCategoryFilter(value: string): CategoryFilter {
@@ -23,9 +32,17 @@ function toCategoryFilter(value: string): CategoryFilter {
     : 'All';
 }
 
+function toLevelFilter(value: string | undefined): LevelFilter {
+  return PATTERN_LEVELS.find((level) => level === value) ?? ANY_LEVEL;
+}
+
 function filtersFromHash(hash: string): Filters {
   const parsed = parseIndexFilters(hash);
-  return { query: parsed.query, category: toCategoryFilter(parsed.category) };
+  return {
+    query: parsed.query,
+    category: toCategoryFilter(parsed.category),
+    level: toLevelFilter(parsed.level),
+  };
 }
 
 /**
@@ -57,7 +74,11 @@ export function usePatternFilter(source: Pattern[]): UsePatternFilterResult {
     setFilters((current) => {
       const next = update(current);
       // replaceState keeps the view shareable without adding a history entry per keystroke.
-      window.history.replaceState(window.history.state, '', buildIndexHash(next));
+      window.history.replaceState(
+        window.history.state,
+        '',
+        buildIndexHash({ ...next, level: next.level === ANY_LEVEL ? undefined : next.level }),
+      );
       return next;
     });
   }, []);
@@ -72,22 +93,29 @@ export function usePatternFilter(source: Pattern[]): UsePatternFilterResult {
     [apply],
   );
 
+  const setLevel = useCallback(
+    (level: LevelFilter) => apply((current) => ({ ...current, level })),
+    [apply],
+  );
+
   const reset = useCallback(
-    () => apply(() => ({ query: '', category: 'All' })),
+    () => apply(() => ({ query: '', category: 'All', level: ANY_LEVEL })),
     [apply],
   );
 
   const visiblePatterns = useMemo(
-    () => filterPatterns(source, filters.query, filters.category),
+    () => filterPatterns(source, filters.query, filters.category, filters.level),
     [source, filters],
   );
 
   return {
     query: filters.query,
     category: filters.category,
+    level: filters.level,
     visiblePatterns,
     setQuery,
     setCategory,
+    setLevel,
     reset,
   };
 }

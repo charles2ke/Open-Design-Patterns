@@ -1,29 +1,31 @@
+import { patternLevel, type PatternLevel } from '../data/pattern-levels';
 import type { Pattern, PatternCategory } from '../types/pattern';
+import { includesQuery, search } from './search';
 
 export type CategoryFilter = PatternCategory | 'All';
 
+export const ANY_LEVEL = 'Any level';
+
+export type LevelFilter = PatternLevel | typeof ANY_LEVEL;
+
 /** Case-insensitive match of the query against a pattern's text fields. */
 export function matchesQuery(pattern: Pattern, query: string): boolean {
-  const needle = query.trim().toLowerCase();
-  if (needle === '') {
-    return true;
-  }
-  return [pattern.name, pattern.intent, pattern.useWhen, pattern.category].some(
-    (field) => field.toLowerCase().includes(needle),
-  );
+  return includesQuery([pattern.name, pattern.intent, pattern.useWhen, pattern.category], query);
 }
 
-/** Filters patterns by category and free-text query. */
+/** Filters patterns by category, level and free-text query. */
 export function filterPatterns(
   source: Pattern[],
   query: string,
   category: CategoryFilter,
+  level: LevelFilter = ANY_LEVEL,
 ): Pattern[] {
-  return source.filter(
+  const candidates = source.filter(
     (pattern) =>
       (category === 'All' || pattern.category === category) &&
-      matchesQuery(pattern, query),
+      (level === ANY_LEVEL || patternLevel(pattern.slug) === level),
   );
+  return search(candidates, query, matchesQuery);
 }
 
 /** Counts how many patterns belong to each category. */

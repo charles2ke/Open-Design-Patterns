@@ -3,6 +3,7 @@ import type { PatternDetail } from '../../types/pattern-detail';
 import type { PatternGuide } from '../../types/pattern-guide';
 import { CodeExamples, type CodeExample } from '../CodeExamples';
 import { ProgressButtons } from '../ProgressButtons';
+import { PatternArticleHeader } from './PatternArticleHeader';
 import { PitfallsAndMisuse } from './PitfallsAndMisuse';
 import { StructureDiagram } from './StructureDiagram';
 import { CodeBlock, DetailSection, ListSection, RelatedSection, StepsSection } from './sections';
@@ -37,11 +38,7 @@ export function PatternArticle({
   return (
     <main className="pattern-detail">
       {backLink}
-      <header className="header">
-        <h1>{title}</h1>
-        <p className="header__subtitle">{content.intent}</p>
-      </header>
-      <p className="pattern-detail__category">{content.category}</p>
+      <PatternArticleHeader title={title} intent={content.intent} category={content.category} />
       <ProgressButtons topic={topic} />
 
       <DetailSection id="problem" title="detail.problem">

@@ -13,8 +13,11 @@ import { mkdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { architecturePatterns } from '../web/src/data/architecture/index.ts';
+import { codeSmells } from '../web/src/data/code-smells/index.ts';
 import { interviewQuestions } from '../web/src/data/interview-questions.ts';
 import { patternExamples, type ExampleLanguage } from '../web/src/data/pattern-examples.ts';
+import { refactorings } from '../web/src/data/refactorings/index.ts';
 import { systemDesignQuestions } from '../web/src/data/system-design-questions.ts';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -192,6 +195,17 @@ const targets: Record<string, Target> = {
   python: { samples: patternSamples('python'), verify: verifyPython },
   go: { samples: patternSamples('go'), verify: verifyGo },
   rust: { samples: patternSamples('rust'), verify: verifyRust },
+  architecture: {
+    samples: architecturePatterns.map(({ slug, typescript }) => ({ name: slug, code: typescript })),
+    verify: verifyRunnableTypeScript,
+  },
+  'smells-and-refactorings': {
+    samples: [...codeSmells, ...refactorings].flatMap(({ slug, before, after }) => [
+      { name: `${slug}-before`, code: before },
+      { name: `${slug}-after`, code: after },
+    ]),
+    verify: verifyTypeScript,
+  },
   'site-typescript': {
     samples: [
       ...checkedInterviewSamples

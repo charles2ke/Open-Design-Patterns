@@ -59,6 +59,18 @@ describe('App', () => {
     ).toBeInTheDocument();
   });
 
+  it.each([
+    ['#/architecture', 'Architecture Patterns'],
+    ['#/architecture/saga', 'Saga'],
+    ['#/code-smells', 'Code Smells'],
+    ['#/refactoring', 'Refactoring'],
+  ])('renders %s', async (hash, heading) => {
+    window.location.hash = hash;
+    render(<App />);
+
+    expect(await screen.findByRole('heading', { name: heading, level: 1 })).toBeInTheDocument();
+  });
+
   it('switches to the best practices page on hashchange', () => {
     render(<App />);
 

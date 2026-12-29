@@ -1,7 +1,7 @@
-import { useId } from 'react';
+import { useId, type ReactNode } from 'react';
 
 interface FilterButtonGroupProps<T extends string> {
-  label: string;
+  label: ReactNode;
   options: readonly T[];
   value: T;
   onChange: (value: T) => void;

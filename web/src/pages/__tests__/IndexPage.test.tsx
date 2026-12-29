@@ -82,6 +82,28 @@ describe('IndexPage', () => {
       );
     });
 
+    it('filters by level and keeps the choice in the address', async () => {
+      const user = userEvent.setup();
+      render(<IndexPage />);
+
+      await user.click(screen.getByRole('button', { name: 'Advanced' }));
+      expect(screen.getAllByRole('article')).toHaveLength(5);
+      expect(window.location.hash).toBe('#/?level=Advanced');
+    });
+
+    it('also offers matches from the other catalogues', async () => {
+      const user = userEvent.setup();
+      render(<IndexPage />);
+
+      await user.type(screen.getByLabelText('Search patterns'), 'feature envy');
+      expect(await screen.findByRole('link', { name: 'Feature Envy' })).toHaveAttribute(
+        'href',
+        '#/code-smells/feature-envy',
+      );
+      await user.type(screen.getByLabelText('Search patterns'), 'zzzzzz');
+      expect(screen.queryByRole('link', { name: 'Feature Envy' })).not.toBeInTheDocument();
+    });
+
     it('switches between categories', async () => {
       const user = userEvent.setup();
       render(<IndexPage />);

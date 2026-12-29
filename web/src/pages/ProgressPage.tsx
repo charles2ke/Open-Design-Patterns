@@ -1,14 +1,14 @@
 import { Header } from '../components/Header';
 import { ProgressData } from '../components/ProgressData';
 import { QuizHistory } from '../components/QuizHistory';
-import { SECTIONS, findTopic, topicHash, topicsInSection, type SectionId } from '../data/topics';
+import { Text } from '../components/Text';
+import { SECTIONS, SECTION_IDS, findTopics, topicHash, topicsInSection } from '../data/topics';
 import { useProgress } from '../progress/progress';
 import { isStorageAvailable } from '../utils/storage';
 
 export function ProgressPage() {
   const { bookmarks, completed, quizResults } = useProgress();
-  // Entries can outlive a renamed or removed topic, so unknown keys are skipped.
-  const bookmarkedTopics = bookmarks.map(findTopic).filter((topic) => topic !== undefined);
+  const bookmarkedTopics = findTopics(bookmarks);
 
   return (
     <main className="pattern-detail">
@@ -25,14 +25,14 @@ export function ProgressPage() {
       <section className="pattern-detail__section" aria-labelledby="progress-learned-title">
         <h2 id="progress-learned-title">Learned</h2>
         <ul className="progress-list">
-          {Object.entries(SECTIONS).map(([id, name]) => {
-            const sectionTopics = topicsInSection(id as SectionId);
+          {SECTION_IDS.map((id) => {
+            const sectionTopics = topicsInSection(id);
             const learned = sectionTopics.filter(({ key }) => completed.includes(key)).length;
             return (
               <li key={id}>
                 <label className="progress-list__item">
                   <span>
-                    {name}: {learned} of {sectionTopics.length}
+                    <Text id={SECTIONS[id]} />: {learned} of {sectionTopics.length}
                   </span>
                   <progress value={learned} max={sectionTopics.length} />
                 </label>
@@ -45,7 +45,7 @@ export function ProgressPage() {
       <section className="pattern-detail__section" aria-labelledby="progress-bookmarks-title">
         <h2 id="progress-bookmarks-title">Bookmarks</h2>
         {bookmarkedTopics.length === 0 ? (
-          <p>No bookmarks yet. Use the Bookmark button on any pattern page.</p>
+          <p>No bookmarks yet. Use the Bookmark button on any topic page.</p>
         ) : (
           <ul className="pattern-detail__related">
             {bookmarkedTopics.map(({ key, name }) => (

@@ -18,7 +18,7 @@ describe('ProgressPage', () => {
   it('explains how to start when nothing is saved', () => {
     render(<ProgressPage />);
 
-    expect(screen.getByText('Design patterns: 0 of 23')).toBeInTheDocument();
+    expect(screen.getByText('Design Patterns: 0 of 23')).toBeInTheDocument();
     expect(screen.getByText(/No bookmarks yet/)).toBeInTheDocument();
     expect(screen.getByText('No finished quizzes yet.')).toBeInTheDocument();
   });
@@ -32,7 +32,7 @@ describe('ProgressPage', () => {
     recordQuizResult({ ...quiz, outcome: 'won', correct: 15, finishedAt: '2026-01-02T00:00:00Z' });
     render(<ProgressPage />);
 
-    expect(screen.getByText('Design patterns: 1 of 23')).toBeInTheDocument();
+    expect(screen.getByText('Design Patterns: 1 of 23')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'State' })).toHaveAttribute('href', '#/patterns/state');
     expect(screen.queryByText(/removed-topic/)).not.toBeInTheDocument();
     expect(

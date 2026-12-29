@@ -21,6 +21,9 @@ const ProgressPage = lazy(() =>
 const SystemDesignPage = lazy(() =>
   import('./pages/SystemDesignPage').then((module) => ({ default: module.SystemDesignPage })),
 );
+const TopicPage = lazy(() =>
+  import('./pages/TopicPage').then((module) => ({ default: module.TopicPage })),
+);
 
 const PAGES: Record<Page, (slug: string) => ReactNode> = {
   index: () => <IndexPage />,
@@ -33,6 +36,9 @@ const PAGES: Record<Page, (slug: string) => ReactNode> = {
   'interview-questions': () => <InterviewQuestionsPage />,
   'system-design': () => <SystemDesignPage />,
   progress: () => <ProgressPage />,
+  architecture: (slug) => <TopicPage section="architecture" slug={slug} />,
+  'code-smells': (slug) => <TopicPage section="code-smells" slug={slug} />,
+  refactoring: (slug) => <TopicPage section="refactoring" slug={slug} />,
 };
 
 function useHashRoute() {
