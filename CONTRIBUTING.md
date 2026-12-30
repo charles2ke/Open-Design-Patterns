@@ -40,12 +40,12 @@ managers and GitHub Actions weekly.
 
 ## Pull requests and security
 
-Pull requests run the build, lint, test, dependency-audit, secret-scan and
-CodeQL workflows. The web tests also publish a Playwright report artifact with
-screenshots. Do not put credentials in source code or in `VITE_*` variables:
-those values are bundled into publicly downloadable client assets. If a
-workflow ever needs a credential, use a narrowly scoped GitHub Actions secret
-or token permission.
+Pull requests run the build, lint, test, dependency-audit and secret-scan
+workflows. Repository default CodeQL setup provides code scanning. The web
+tests also publish a Playwright report artifact with screenshots. Do not put
+credentials in source code or in `VITE_*` variables: those values are bundled
+into publicly downloadable client assets. If a workflow ever needs a credential,
+use a narrowly scoped GitHub Actions secret or token permission.
 
 ## Releases
 
