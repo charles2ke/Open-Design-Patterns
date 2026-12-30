@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "generate:readme": "tsx ../scripts/generate-readme.ts",
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "vitest run",
@@ -29,6 +30,7 @@
     "@vitest/coverage-v8": "5.1.2",
     "jsdom": "31.3.0",
     "oxlint": "1.99.0",
+    "tsx": "4.23.18",
     "typescript": "6.0.3",
     "vite": "8.4.6",
     "vitest": "5.1.2"

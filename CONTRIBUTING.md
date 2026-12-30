@@ -34,7 +34,7 @@ shared code examples. The script requires Node.js, Go, Python 3 and the .NET
 SDK.
 
 When changing pattern examples, regenerate the root README with
-`npx --yes tsx scripts/generate-readme.ts`. Keep the package lockfiles and
+`cd web && npm ci && npm run generate:readme`. Keep the package lockfiles and
 `packages/rust/Cargo.lock` committed; Dependabot checks the supported package
 managers and GitHub Actions weekly.
 

@@ -34,7 +34,12 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
-      - run: npx --yes tsx scripts/generate-readme.ts
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+        working-directory: web
+      - run: npm run generate:readme
+        working-directory: web
       - run: git diff --exit-code -- README.md
 
   sync-readme:
@@ -50,7 +55,12 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
-      - run: npx --yes tsx scripts/generate-readme.ts
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+        working-directory: web
+      - run: npm run generate:readme
+        working-directory: web
       - name: Commit updated README
         env:
           TARGET_BRANCH: ${{ github.head_ref || github.ref_name }}
