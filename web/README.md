@@ -93,7 +93,7 @@ Each question lives in its own file under
 
 ```bash
 cd web
-npm install
+npm ci
 npm run dev
 ```
 
@@ -110,6 +110,14 @@ npm run dev
   https://charles2ke.github.io/Open-Design-Patterns/build-info.json to confirm what
   is currently live.
 - Default production URL: https://charles2ke.github.io/Open-Design-Patterns/
+
+`VITE_BASE_PATH` is the only application build-time setting. It controls the
+public asset path; values prefixed with `VITE_` are included in browser assets
+and must never contain secrets. The site has no runtime environment variables,
+backend, or staging environment. See the repository's [production readiness
+scope](../ENTERPRISE_READINESS.md), [contribution
+guide](../CONTRIBUTING.md), [changelog](../CHANGELOG.md), and
+[security policy](../SECURITY.md).
 
 ## Scripts
 

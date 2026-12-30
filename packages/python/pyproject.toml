@@ -1,6 +1,9 @@
 
 [build-system]
-requires = ["hatchling"]
+requires = [
+  "hatchling==1.33.0; python_version >= '3.10'",
+  "hatchling==1.27.0; python_version < '3.10'",
+]
 build-backend = "hatchling.build"
 
 [project]
@@ -12,7 +15,12 @@ requires-python = ">=3.9"
 dependencies = []
 
 [project.optional-dependencies]
-dev = ["pytest>=7"]
+dev = [
+  "build==1.6.1; python_version >= '3.10'",
+  "build==1.3.0; python_version < '3.10'",
+  "pytest==9.2.0; python_version >= '3.10'",
+  "pytest==8.4.2; python_version < '3.10'",
+]
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/design_patterns_catalog"]

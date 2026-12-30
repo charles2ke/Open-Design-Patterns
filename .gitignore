@@ -6,5 +6,6 @@ packages/nuget/nupkg/
 packages/java/target/
 packages/npm/node_modules/
 packages/npm/dist/
+packages/python/dist/
 __pycache__/
 *.pyc

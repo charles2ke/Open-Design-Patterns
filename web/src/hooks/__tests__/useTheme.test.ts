@@ -44,6 +44,7 @@ describe('useTheme', () => {
   });
 
   it('ignores unreadable storage', () => {
+    mockPrefersLight(false);
     const getItem = vi
       .spyOn(Storage.prototype, 'getItem')
       .mockImplementation(() => {
@@ -56,6 +57,7 @@ describe('useTheme', () => {
   });
 
   it('toggles the theme, persisting it and reflecting it on the document', () => {
+    mockPrefersLight(false);
     const { result } = renderHook(() => useTheme());
 
     expect(result.current.theme).toBe('dark');
@@ -74,6 +76,7 @@ describe('useTheme', () => {
   });
 
   it('still applies the theme when storage writes fail', () => {
+    mockPrefersLight(false);
     const setItem = vi
       .spyOn(Storage.prototype, 'setItem')
       .mockImplementation(() => {
