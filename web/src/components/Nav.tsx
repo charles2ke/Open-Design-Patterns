@@ -1,78 +1,86 @@
 import { useEffect, useRef, useState } from 'react';
 import { ThemeToggle } from './ThemeToggle';
+import { LanguageSelect } from './LanguageSelect';
+import { Text } from './Text';
+import type { MessageKey } from '../i18n/messages';
+import { useTranslation } from '../i18n/useTranslation';
 import {
   ALGORITHMS_DATA_STRUCTURES_HASH,
   ALGORITHMS_QUIZ_HASH,
+  ARCHITECTURE_HASH,
   BEST_PRACTICES_HASH,
   BEST_PRACTICES_QUIZ_HASH,
+  CHEAT_SHEET_HASH,
+  CODE_SMELLS_HASH,
+  FLASHCARDS_HASH,
   INTERVIEW_QUESTIONS_HASH,
+  PATTERN_MAP_HASH,
+  PROGRESS_HASH,
   QUIZ_HASH,
+  REFACTORING_HASH,
   SYSTEM_DESIGN_HASH,
+  type Page,
 } from '../routes';
 
-type NavPage =
-  | 'index'
-  | 'best-practices'
-  | 'quiz'
-  | 'algorithms-data-structures'
-  | 'algorithms-quiz'
-  | 'best-practices-quiz'
-  | 'interview-questions'
-  | 'system-design';
-
 interface NavProps {
-  currentPage: NavPage;
+  currentPage: Page;
 }
 
 interface NavLink {
-  page: NavPage;
+  page: Page;
   href: string;
-  label: string;
+  label: MessageKey;
 }
 
 interface NavGroup {
   id: string;
-  label: string;
+  label: MessageKey;
   links: NavLink[];
 }
 
 const LINKS: NavLink[] = [
-  { page: 'index', href: '#/', label: 'Design Patterns' },
-  { page: 'best-practices', href: BEST_PRACTICES_HASH, label: 'Best Practices' },
+  { page: 'index', href: '#/', label: 'nav.patterns' },
+  { page: 'pattern-map', href: PATTERN_MAP_HASH, label: 'nav.map' },
+  { page: 'architecture', href: ARCHITECTURE_HASH, label: 'nav.architecture' },
+  { page: 'code-smells', href: CODE_SMELLS_HASH, label: 'nav.smells' },
+  { page: 'refactoring', href: REFACTORING_HASH, label: 'nav.refactoring' },
+  { page: 'best-practices', href: BEST_PRACTICES_HASH, label: 'nav.bestPractices' },
   {
     page: 'algorithms-data-structures',
     href: ALGORITHMS_DATA_STRUCTURES_HASH,
-    label: 'Algorithms & Data Structures',
+    label: 'nav.algorithms',
   },
-  {
-    page: 'interview-questions',
-    href: INTERVIEW_QUESTIONS_HASH,
-    label: 'Interview Questions',
-  },
-  { page: 'system-design', href: SYSTEM_DESIGN_HASH, label: 'System Design' },
+  { page: 'interview-questions', href: INTERVIEW_QUESTIONS_HASH, label: 'nav.interview' },
+  { page: 'system-design', href: SYSTEM_DESIGN_HASH, label: 'nav.systemDesign' },
 ];
 
 const GROUPS: NavGroup[] = [
   {
-    id: 'quizzes',
-    label: 'Quizzes',
+    id: 'study',
+    label: 'nav.study',
     links: [
-      { page: 'quiz', href: QUIZ_HASH, label: 'Quiz' },
-      {
-        page: 'algorithms-quiz',
-        href: ALGORITHMS_QUIZ_HASH,
-        label: 'Algorithms Quiz',
-      },
+      { page: 'progress', href: PROGRESS_HASH, label: 'nav.progress' },
+      { page: 'flashcards', href: FLASHCARDS_HASH, label: 'nav.flashcards' },
+      { page: 'cheat-sheet', href: CHEAT_SHEET_HASH, label: 'nav.cheatSheet' },
+    ],
+  },
+  {
+    id: 'quizzes',
+    label: 'nav.quizzes',
+    links: [
+      { page: 'quiz', href: QUIZ_HASH, label: 'nav.quiz' },
+      { page: 'algorithms-quiz', href: ALGORITHMS_QUIZ_HASH, label: 'nav.algorithmsQuiz' },
       {
         page: 'best-practices-quiz',
         href: BEST_PRACTICES_QUIZ_HASH,
-        label: 'Best Practices Quiz',
+        label: 'nav.bestPracticesQuiz',
       },
     ],
   },
 ];
 
 export function Nav({ currentPage }: NavProps) {
+  const { t } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
 
@@ -99,7 +107,7 @@ export function Nav({ currentPage }: NavProps) {
         toggleRef.current?.focus();
       }}
     >
-      {link.label}
+      <Text id={link.label} />
     </a>
   );
 
@@ -111,7 +119,7 @@ export function Nav({ currentPage }: NavProps) {
         className="main-nav__toggle"
         aria-expanded={isOpen}
         aria-controls="main-nav-menu"
-        aria-label="Menu"
+        aria-label={t('nav.menu')}
         onClick={() => setIsOpen((open) => !open)}
       >
         <span className="main-nav__toggle-bars" aria-hidden="true">
@@ -121,6 +129,7 @@ export function Nav({ currentPage }: NavProps) {
         </span>
       </button>
       <span className="main-nav__brand">Design Bible</span>
+      <LanguageSelect />
       <ThemeToggle />
       <div id="main-nav-menu" className="main-nav__menu" hidden={!isOpen}>
         {LINKS.map((link) => renderLink(link))}
@@ -132,7 +141,7 @@ export function Nav({ currentPage }: NavProps) {
             aria-labelledby={`main-nav-group-${group.id}`}
           >
             <span className="main-nav__group-label" id={`main-nav-group-${group.id}`}>
-              {group.label}
+              <Text id={group.label} />
             </span>
             {group.links.map((link) => renderLink(link))}
           </div>

@@ -47,16 +47,31 @@ describe('App', () => {
     ).toBeInTheDocument();
   });
 
-  it('renders the pattern detail page for a pattern hash', () => {
+  it('renders the pattern detail page for a pattern hash', async () => {
     window.location.hash = '#/patterns/observer';
     render(<App />);
 
     expect(
-      screen.getByRole('heading', { name: 'Observer', level: 1 }),
+      await screen.findByRole('heading', { name: 'Observer', level: 1 }),
     ).toBeInTheDocument();
     expect(
       screen.getByRole('heading', { name: 'Participants' }),
     ).toBeInTheDocument();
+  });
+
+  it.each([
+    ['#/architecture', 'Architecture Patterns'],
+    ['#/architecture/saga', 'Saga'],
+    ['#/code-smells', 'Code Smells'],
+    ['#/refactoring', 'Refactoring'],
+    ['#/pattern-map', 'Pattern Map'],
+    ['#/flashcards', 'Flashcards'],
+    ['#/cheat-sheet', 'Cheat Sheet'],
+  ])('renders %s', async (hash, heading) => {
+    window.location.hash = hash;
+    render(<App />);
+
+    expect(await screen.findByRole('heading', { name: heading, level: 1 })).toBeInTheDocument();
   });
 
   it('switches to the best practices page on hashchange', () => {
@@ -210,5 +225,41 @@ describe('App', () => {
     expect(
       screen.getByRole('link', { name: 'System Design', hidden: true }),
     ).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('loads the progress page', async () => {
+    window.location.hash = '#/progress';
+    render(<App />);
+
+    expect(await screen.findByRole('heading', { name: 'My Progress' })).toBeInTheDocument();
+  });
+
+  it('scrolls to the top for followed links but not for Back and Forward', () => {
+    const navigate = (hash: string, state: unknown) => {
+      act(() => {
+        window.history.pushState(state, '', hash);
+        window.dispatchEvent(new Event('hashchange'));
+      });
+    };
+    render(<App />);
+    expect(window.scrollTo).not.toHaveBeenCalled();
+
+    navigate('#/quiz', null);
+    expect(window.scrollTo).toHaveBeenCalledTimes(1);
+    navigate('#/', { visited: true });
+    navigate('#pattern-observer', null);
+
+    expect(window.scrollTo).toHaveBeenCalledTimes(1);
+  });
+
+  it('marks in-page hash entries visited', () => {
+    window.history.replaceState(null, '', '/');
+    render(<App />);
+
+    act(() => {
+      window.history.pushState(null, '', '#pattern-observer');
+      window.dispatchEvent(new Event('hashchange'));
+    });
+    expect(window.history.state).toEqual({ visited: true });
   });
 });

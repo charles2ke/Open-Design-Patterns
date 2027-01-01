@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Header } from './Header';
+import { recordQuizResult, type QuizId, type QuizOutcome } from '../progress/progress';
 import { shuffle } from '../utils/shuffle';
 
 export interface QuizOption {
@@ -16,6 +17,8 @@ export interface QuizQuestion {
 }
 
 export interface QuizGameProps {
+  /** Identifies the quiz in the saved progress history. */
+  quizId: QuizId;
   title: string;
   subtitle: string;
   ariaLabel: string;
@@ -77,6 +80,7 @@ function removedByFiftyFifty(question: QuizQuestion): string[] {
 }
 
 export function QuizGame({
+  quizId,
   title,
   subtitle,
   ariaLabel,
@@ -100,6 +104,7 @@ export function QuizGame({
   const [hintVisible, setHintVisible] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(QUESTION_SECONDS);
   const [timedOut, setTimedOut] = useState(false);
+  const [progressSaveFailed, setProgressSaveFailed] = useState(false);
 
   const question = questions[questionIndex];
   const questionLabel = useMemo(
@@ -108,6 +113,20 @@ export function QuizGame({
   );
   const visibleOptions = question.options.filter(
     (option) => !removedOptionIds.includes(option.id),
+  );
+
+  const recordResult = useCallback(
+    (outcome: QuizOutcome, correct: number) => {
+      const saved = recordQuizResult({
+        quiz: quizId,
+        outcome,
+        correct,
+        total: PRIZES.length,
+        finishedAt: new Date().toISOString(),
+      });
+      if (!saved) setProgressSaveFailed(true);
+    },
+    [quizId],
   );
 
   useEffect(() => {
@@ -126,7 +145,8 @@ export function QuizGame({
     setWinnings(winningsForLoss(questionIndex));
     setTimedOut(true);
     setGameState('lost');
-  }, [gameState, questionIndex, secondsLeft]);
+    recordResult('timeout', questionIndex);
+  }, [gameState, questionIndex, recordResult, secondsLeft]);
 
   function handleFiftyFifty() {
     const removed = removedByFiftyFifty(question);
@@ -150,6 +170,7 @@ export function QuizGame({
     if (isCorrect && questionIndex === questions.length - 1) {
       setWinnings(PRIZES[questionIndex]);
       setGameState('won');
+      recordResult('won', questions.length);
       return;
     }
 
@@ -166,6 +187,7 @@ export function QuizGame({
 
     setWinnings(winningsForLoss(questionIndex));
     setGameState('lost');
+    recordResult('lost', questionIndex);
   }
 
   function restartGame() {
@@ -181,6 +203,7 @@ export function QuizGame({
     setHintVisible(false);
     setSecondsLeft(QUESTION_SECONDS);
     setTimedOut(false);
+    setProgressSaveFailed(false);
   }
 
   return (
@@ -286,6 +309,12 @@ export function QuizGame({
                 </div>
               ) : null}
               <h2>{gameState === 'won' ? 'You won the top prize!' : 'Game over!'}</h2>
+              {progressSaveFailed ? (
+                <p role="alert">
+                  This result could not be saved to browser storage and may be lost when you close
+                  the page.
+                </p>
+              ) : null}
               {timedOut ? <p>Time ran out on that question.</p> : null}
               {gameState === 'won' ? (
                 <p className="quiz-result__cheer">{cheer}</p>

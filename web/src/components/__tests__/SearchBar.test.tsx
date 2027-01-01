@@ -21,4 +21,18 @@ describe('SearchBar', () => {
     expect(onChange).toHaveBeenNthCalledWith(1, 'a');
     expect(onChange).toHaveBeenNthCalledWith(2, 'b');
   });
+
+  it('takes focus when "/" is pressed outside a text field', async () => {
+    const onChange = vi.fn();
+    const user = userEvent.setup();
+    render(<SearchBar value="" onChange={onChange} />);
+
+    await user.keyboard('{Control>}/{/Control}');
+    expect(screen.getByRole('searchbox')).not.toHaveFocus();
+    await user.keyboard('/');
+    expect(screen.getByRole('searchbox')).toHaveFocus();
+    expect(onChange).not.toHaveBeenCalled();
+    await user.keyboard('/');
+    expect(onChange).toHaveBeenCalledWith('/');
+  });
 });

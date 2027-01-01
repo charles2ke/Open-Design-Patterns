@@ -1,8 +1,10 @@
-import { render } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { describe, expect, it, vi } from 'vitest';
 import { QuizGame, type QuizGameProps, type QuizQuestion } from '../QuizGame';
 
 const props: QuizGameProps = {
+  quizId: 'patterns' as const,
   title: 'Quiz',
   subtitle: 'Test your knowledge',
   ariaLabel: 'Quiz game',
@@ -43,5 +45,27 @@ describe('QuizGame', () => {
     expect(() => render(<QuizGame {...props} questions={[question]} />)).toThrow(
       'QuizGame requires exactly 15 questions.',
     );
+  });
+
+  it('warns when a quiz result cannot be saved', async () => {
+    const user = userEvent.setup();
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('full');
+    });
+    const questions = Array.from({ length: 15 }, (_, id) => ({
+      id,
+      prompt: 'Question?',
+      options: [
+        { id: 'a', label: 'Wrong' },
+        { id: 'b', label: 'Right' },
+      ],
+      hint: 'Hint',
+      correctOptionId: 'b',
+    }));
+    render(<QuizGame {...props} questions={questions} />);
+
+    await user.click(screen.getByRole('button', { name: 'Lock answer' }));
+
+    expect(screen.getByRole('alert')).toHaveTextContent(/result could not be saved/);
   });
 });

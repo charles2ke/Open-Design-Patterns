@@ -63,7 +63,7 @@ export function useSystemDesignFilters(
     setFilters((current) => {
       const next = update(current);
       // replaceState keeps the view shareable without adding a history entry per click.
-      window.history.replaceState(null, '', buildSystemDesignHash(next));
+      window.history.replaceState(window.history.state, '', buildSystemDesignHash(next));
       return next;
     });
   }, []);

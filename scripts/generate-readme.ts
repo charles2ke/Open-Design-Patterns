@@ -12,7 +12,7 @@ const scriptDir = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(scriptDir, '..');
 const readmePath = path.join(repoRoot, 'README.md');
 const startHeading = '## Gang of Four (GoF) Design Patterns';
-const examplesHeading = '## Example Code (C#, Java, React, Python, Go, Rust)';
+const examplesHeading = `## Example Code (${EXAMPLE_LANGUAGES.map(({ label }) => label).join(', ')})`;
 const endHeading = '## Quick Pattern Selection Guide';
 
 function buildCatalogSection(): string {
@@ -80,6 +80,7 @@ function buildExamplesSection(): string {
 }
 
 async function main() {
+  const checkOnly = process.argv[2] === '--check';
   const readme = await readFile(readmePath, 'utf8');
   const startIndex = readme.indexOf(startHeading);
   const endIndex = readme.indexOf(endHeading);
@@ -92,6 +93,9 @@ async function main() {
   const updated = `${readme.slice(0, startIndex)}${generated}${readme.slice(endIndex)}`;
 
   if (updated !== readme) {
+    if (checkOnly) {
+      throw new Error('README.md is out of date. Run npx --yes tsx scripts/generate-readme.ts.');
+    }
     await writeFile(readmePath, updated, 'utf8');
     console.log('Updated README.md');
     return;

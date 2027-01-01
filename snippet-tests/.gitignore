@@ -5,3 +5,6 @@ csharp/*Snippet.cs
 
 csharp/bin/
 csharp/obj/
+
+# Written by scripts/verify-examples.ts.
+generated/

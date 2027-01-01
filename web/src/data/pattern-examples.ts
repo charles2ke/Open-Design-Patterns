@@ -2,6 +2,7 @@ export type ExampleLanguage =
   | 'csharp'
   | 'java'
   | 'react'
+  | 'typescript'
   | 'python'
   | 'go'
   | 'rust';
@@ -18,6 +19,7 @@ export const EXAMPLE_LANGUAGES: ExampleLanguageMeta[] = [
   { id: 'csharp', label: 'C#', fence: 'csharp' },
   { id: 'java', label: 'Java', fence: 'java' },
   { id: 'react', label: 'React', fence: 'jsx' },
+  { id: 'typescript', label: 'TypeScript', fence: 'typescript' },
   { id: 'python', label: 'Python', fence: 'python' },
   { id: 'go', label: 'Go', fence: 'go' },
   { id: 'rust', label: 'Rust', fence: 'rust' },
@@ -65,6 +67,20 @@ export function getApiClient() {
 export function ApiStatus() {
   return <p>Requests go to {getApiClient().baseUrl}</p>;
 }`,
+      typescript: `class AppConfig {
+  static #instance: AppConfig | undefined;
+  readonly apiUrl = "https://api.example.com";
+
+  // A private constructor makes \`new AppConfig()\` a compile-time error outside the class.
+  private constructor() {}
+
+  static get instance(): AppConfig {
+    return (AppConfig.#instance ??= new AppConfig());
+  }
+}
+
+console.log(AppConfig.instance === AppConfig.instance); // true
+console.log(AppConfig.instance.apiUrl);`,
       python: `import threading
 
 class AppConfig:
@@ -80,7 +96,8 @@ class AppConfig:
                     cls._instance = instance
         return cls._instance
 
-assert AppConfig() is AppConfig()`,
+assert AppConfig() is AppConfig()
+print(AppConfig().api_url)  # https://api.example.com`,
       go: `import "sync"
 
 type Config struct{ APIURL string }
@@ -124,12 +141,35 @@ class MacDialog extends Dialog { Button createButton() { return new MacButton();
   return ({ label }) => <a role="button">{label}</a>;
 };
 const Button = buttonFactory("web");`,
+      typescript: `interface Button { render(): string }
+
+class WindowsButton implements Button { render() { return "[ OK ]"; } }
+class WebButton implements Button { render() { return "<button>OK</button>"; } }
+
+// The creator uses a Button without knowing which class it will get.
+abstract class Dialog {
+  protected abstract createButton(): Button;
+  show(): string { return "Dialog with " + this.createButton().render(); }
+}
+
+class WindowsDialog extends Dialog { protected createButton() { return new WindowsButton(); } }
+class WebDialog extends Dialog { protected createButton() { return new WebButton(); } }
+
+for (const dialog of [new WindowsDialog(), new WebDialog()]) console.log(dialog.show());`,
       python: `from abc import ABC, abstractmethod
 class Button(ABC):
     @abstractmethod
     def render(self): ...
 class WebButton(Button):
-    def render(self): return "Web Button"`,
+    def render(self): return "Web Button"
+class Dialog(ABC):
+    @abstractmethod
+    def create_button(self) -> Button: ...  # the factory method
+    def show(self): return f"Dialog with {self.create_button().render()}"
+class WebDialog(Dialog):
+    def create_button(self): return WebButton()
+
+print(WebDialog().show())  # Dialog with Web Button`,
       go: `type Button interface{ Render() string }
 type WebButton struct{}
 func (WebButton) Render() string { return "Web Button" }
@@ -197,6 +237,26 @@ export function SettingsForm({ theme }) {
 }
 
 export const App = ({ prefersDark }) => <SettingsForm theme={prefersDark ? darkTheme : lightTheme} />;`,
+      typescript: `interface Button { paint(): string }
+interface Checkbox { paint(): string }
+interface ThemeFactory { button(): Button; checkbox(): Checkbox }
+
+// Each factory only produces controls that belong together.
+const darkTheme: ThemeFactory = {
+  button: () => ({ paint: () => "dark button" }),
+  checkbox: () => ({ paint: () => "dark checkbox" }),
+};
+const lightTheme: ThemeFactory = {
+  button: () => ({ paint: () => "light button" }),
+  checkbox: () => ({ paint: () => "light checkbox" }),
+};
+
+function renderSettings(theme: ThemeFactory): string {
+  return [theme.button(), theme.checkbox()].map((control) => control.paint()).join(" + ");
+}
+
+console.log(renderSettings(darkTheme)); // dark button + dark checkbox
+console.log(renderSettings(lightTheme)); // light button + light checkbox`,
       python: `from abc import ABC, abstractmethod
 
 class ThemeFactory(ABC):
@@ -326,6 +386,33 @@ export function SearchLink({ term, category }) {
   const href = new SearchQueryBuilder().term(term).filter("category", category).sort("price").build();
   return <a href={href}>Search for {term}</a>;
 }`,
+      typescript: `interface ApiRequest {
+  readonly url: string;
+  readonly method: string;
+  readonly headers: Readonly<Record<string, string>>;
+}
+
+class ApiRequestBuilder {
+  #url: string;
+  #method = "GET";
+  #headers: Record<string, string> = {};
+
+  constructor(url: string) { this.#url = url; }
+
+  method(method: string): this { this.#method = method; return this; }
+  header(name: string, value: string): this { this.#headers[name] = value; return this; }
+
+  build(): ApiRequest {
+    if (!this.#url.startsWith("https://")) throw new Error("an https URL is required");
+    return { url: this.#url, method: this.#method, headers: { ...this.#headers } };
+  }
+}
+
+const request = new ApiRequestBuilder("https://api.example.com/orders")
+  .method("POST")
+  .header("Accept", "application/json")
+  .build();
+console.log(request.method, request.url, request.headers);`,
       python: `from dataclasses import dataclass, field
 
 @dataclass(frozen=True)
@@ -352,7 +439,8 @@ class ApiRequestBuilder:
         return ApiRequest(self._url, self._method, dict(self._headers))
 
 request = (ApiRequestBuilder("https://api.example.com/orders")
-           .method("POST").header("Accept", "application/json").build())`,
+           .method("POST").header("Accept", "application/json").build())
+print(request)`,
       go: `import (
 	"errors"
 	"maps"
@@ -462,6 +550,30 @@ export function Board() {
     </>
   );
 }`,
+      typescript: `interface Prototype<T> { clone(changes?: Partial<T>): T }
+interface InvoiceData { title: string; tags: string[] }
+
+class Invoice implements InvoiceData, Prototype<InvoiceData> {
+  title: string;
+  tags: string[];
+
+  constructor(data: InvoiceData) {
+    // Copying here keeps every clone independent of the object it came from.
+    this.title = data.title;
+    this.tags = [...data.tags];
+  }
+
+  clone(changes: Partial<InvoiceData> = {}): Invoice {
+    return new Invoice({ title: this.title, tags: this.tags, ...changes });
+  }
+}
+
+const template = new Invoice({ title: "Invoice", tags: ["finance"] });
+const draft = template.clone({ title: "Invoice #42" });
+draft.tags.push("draft");
+
+console.log(draft.title, draft.tags); // Invoice #42 [ 'finance', 'draft' ]
+console.log(template.title, template.tags); // Invoice [ 'finance' ]`,
       python: `import copy
 from dataclasses import dataclass, field
 
@@ -479,7 +591,8 @@ class Document:
 template = Document("Invoice", ["finance"])
 draft = template.clone(title="Invoice #42")
 draft.tags.append("draft")
-assert template.tags == ["finance"]`,
+assert template.tags == ["finance"]
+print(draft)  # Document(title='Invoice #42', tags=['finance', 'draft'])`,
       go: `import "slices"
 
 type Document struct {
@@ -526,11 +639,29 @@ class ServiceAdapter implements Target {
       react: `const legacyApi = { oldFormat: () => ({ text: "legacy" }) };
 const adaptedApi = { getMessage: () => legacyApi.oldFormat().text };
 export const Message = () => <p>{adaptedApi.getMessage()}</p>;`,
+      typescript: `// The interface our code expects.
+interface PaymentGateway { pay(amountInCents: number): string }
+
+// A third-party SDK we cannot change: it wants dollars and a currency code.
+class LegacyPaymentSdk {
+  makePayment(dollars: number, currency: string) { return "Paid " + dollars.toFixed(2) + " " + currency; }
+}
+
+class LegacyPaymentAdapter implements PaymentGateway {
+  #sdk: LegacyPaymentSdk;
+  constructor(sdk: LegacyPaymentSdk) { this.#sdk = sdk; }
+  pay(amountInCents: number) { return this.#sdk.makePayment(amountInCents / 100, "USD"); }
+}
+
+const gateway: PaymentGateway = new LegacyPaymentAdapter(new LegacyPaymentSdk());
+console.log(gateway.pay(1999)); // Paid 19.99 USD`,
       python: `class LegacyService:
     def specific_request(self): return "legacy"
 class Adapter:
     def __init__(self, legacy): self.legacy = legacy
-    def request(self): return self.legacy.specific_request()`,
+    def request(self): return self.legacy.specific_request()
+
+print(Adapter(LegacyService()).request())  # legacy`,
       go: `type Target interface{ Request() string }
 type Legacy struct{}
 func (Legacy) SpecificRequest() string { return "legacy" }
@@ -601,6 +732,26 @@ export const Toolbar = () => (
     <ReminderButton channel={channels.email} text="Stand-up at 10:00" />
   </>
 );`,
+      typescript: `// Implementation side: how a message travels.
+interface Channel { deliver(message: string): string }
+const email: Channel = { deliver: (message) => "email: " + message };
+const sms: Channel = { deliver: (message) => "sms: " + message };
+
+// Abstraction side: what is said. It grows without touching any channel.
+abstract class Notification {
+  protected readonly channel: Channel;
+  constructor(channel: Channel) { this.channel = channel; }
+  abstract send(text: string): string;
+}
+class Alert extends Notification {
+  send(text: string) { return this.channel.deliver("ALERT " + text.toUpperCase()); }
+}
+class Reminder extends Notification {
+  send(text: string) { return this.channel.deliver("Reminder: " + text); }
+}
+
+console.log(new Alert(sms).send("disk almost full")); // sms: ALERT DISK ALMOST FULL
+console.log(new Reminder(email).send("stand-up at 10:00")); // email: Reminder: stand-up at 10:00`,
       python: `class EmailChannel:
     def deliver(self, message: str) -> str: return f"email: {message}"
 
@@ -702,6 +853,25 @@ function TreeItem({ node }) {
 }
 
 export const FileTree = () => <ul><TreeItem node={tree} /></ul>;`,
+      typescript: `interface FileSystemNode { readonly name: string; size(): number }
+
+class File implements FileSystemNode {
+  readonly name: string;
+  #bytes: number;
+  constructor(name: string, bytes: number) { this.name = name; this.#bytes = bytes; }
+  size() { return this.#bytes; }
+}
+
+class Folder implements FileSystemNode {
+  readonly name: string;
+  #children: FileSystemNode[];
+  constructor(name: string, ...children: FileSystemNode[]) { this.name = name; this.#children = children; }
+  // Callers never ask whether a child is a file or another folder.
+  size(): number { return this.#children.reduce((total, child) => total + child.size(), 0); }
+}
+
+const src = new Folder("src", new File("app.ts", 1200), new Folder("ui", new File("button.ts", 300)));
+console.log(src.name, src.size()); // src 1500`,
       python: `class File:
     def __init__(self, name: str, size: int): self.name, self._size = name, size
     def size(self) -> int: return self._size
@@ -806,6 +976,21 @@ const UserCard = ({ user }) => <h2>{user.name}</h2>;
 
 export const UserCardWithStates = withError(withLoading(UserCard));
 // <UserCardWithStates isLoading={false} error={null} user={{ name: "Ada" }} />`,
+      typescript: `interface TextSource { read(): string }
+
+const greeting: TextSource = { read: () => "hello world" };
+
+// Each decorator keeps the interface and adds one behaviour around the wrapped source.
+const withUpperCase = (source: TextSource): TextSource => ({ read: () => source.read().toUpperCase() });
+const withBorder = (source: TextSource): TextSource => ({ read: () => "*** " + source.read() + " ***" });
+const withLogging = (source: TextSource): TextSource => ({
+  read: () => {
+    console.log("reading...");
+    return source.read();
+  },
+});
+
+console.log(withLogging(withBorder(withUpperCase(greeting))).read()); // *** HELLO WORLD ***`,
       python: `class HttpClient:
     def get(self, path: str) -> str: return f"response for {path}"
 
@@ -955,6 +1140,22 @@ export function BuyButton({ sku }) {
     </>
   );
 }`,
+      typescript: `class Inventory { reserve(sku: string) { return "reserved " + sku; } }
+class Payments { charge(cents: number) { return "charged $" + (cents / 100).toFixed(2); } }
+class Shipping { schedule(sku: string) { return "shipping " + sku + " tomorrow"; } }
+
+// Callers make one call; the order of the steps lives here instead of in every caller.
+class CheckoutFacade {
+  #inventory = new Inventory();
+  #payments = new Payments();
+  #shipping = new Shipping();
+
+  placeOrder(sku: string, cents: number): string[] {
+    return [this.#inventory.reserve(sku), this.#payments.charge(cents), this.#shipping.schedule(sku)];
+  }
+}
+
+new CheckoutFacade().placeOrder("BOOK-1", 2500).forEach((step) => console.log(step));`,
       python: `class Inventory:
     def reserve(self, sku: str) -> bool: return True
 
@@ -1080,6 +1281,31 @@ export function MapLayer({ places }) {
     </div>
   );
 }`,
+      typescript: `// Intrinsic state: identical for every tree of a species, so it is shared and read-only.
+interface TreeSpecies { readonly name: string; readonly texture: string }
+
+class SpeciesFactory {
+  #cache = new Map<string, TreeSpecies>();
+  get(name: string): TreeSpecies {
+    let species = this.#cache.get(name);
+    if (!species) {
+      species = Object.freeze({ name, texture: name + ".png" });
+      this.#cache.set(name, species);
+    }
+    return species;
+  }
+  get count() { return this.#cache.size; }
+}
+
+// Extrinsic state (the position) stays with each tree.
+const factory = new SpeciesFactory();
+const forest = Array.from({ length: 1000 }, (_, i) => ({
+  x: i % 40,
+  y: Math.floor(i / 40),
+  species: factory.get(i % 2 === 0 ? "oak" : "pine"),
+}));
+
+console.log(forest.length + " trees share " + factory.count + " species"); // 1000 trees share 2 species`,
       python: `from dataclasses import dataclass
 from functools import lru_cache
 
@@ -1205,6 +1431,33 @@ export function Dashboard({ user }) {
     </Suspense>
   );
 }`,
+      typescript: `interface ReportService { load(id: string): string }
+
+class DatabaseReportService implements ReportService {
+  load(id: string) {
+    console.log("querying database for " + id);
+    return "report " + id;
+  }
+}
+
+// Same interface as the real service, plus access control and caching.
+class ReportProxy implements ReportService {
+  #service: ReportService;
+  #role: string;
+  #cache = new Map<string, string>();
+  constructor(service: ReportService, role: string) { this.#service = service; this.#role = role; }
+
+  load(id: string) {
+    if (this.#role !== "admin") throw new Error("Access denied");
+    const cached = this.#cache.get(id) ?? this.#service.load(id);
+    this.#cache.set(id, cached);
+    return cached;
+  }
+}
+
+const reports = new ReportProxy(new DatabaseReportService(), "admin");
+console.log(reports.load("Q1"));
+console.log(reports.load("Q1")); // served from the cache, no second query`,
       python: `class ReportService:
     def __init__(self):
         print("loading a large dataset...")  # expensive, so the proxy delays it
@@ -1348,6 +1601,28 @@ export function PasswordField() {
     </>
   );
 }`,
+      typescript: `interface Expense { amount: number; purpose: string }
+
+abstract class Approver {
+  #next: Approver | undefined;
+  setNext(next: Approver): Approver { this.#next = next; return next; }
+
+  handle(expense: Expense): string {
+    if (this.canApprove(expense)) return this.constructor.name + " approved " + expense.purpose;
+    return this.#next?.handle(expense) ?? "Nobody could approve " + expense.purpose;
+  }
+  protected abstract canApprove(expense: Expense): boolean;
+}
+
+class TeamLead extends Approver { protected canApprove(e: Expense) { return e.amount <= 500; } }
+class Director extends Approver { protected canApprove(e: Expense) { return e.amount <= 10_000; } }
+
+const chain = new TeamLead();
+chain.setNext(new Director());
+
+console.log(chain.handle({ amount: 120, purpose: "books" })); // TeamLead approved books
+console.log(chain.handle({ amount: 4_000, purpose: "laptops" })); // Director approved laptops
+console.log(chain.handle({ amount: 90_000, purpose: "an office" })); // Nobody could approve an office`,
       python: `class Handler:
     def __init__(self, next_handler=None): self.next = next_handler
 
@@ -1512,6 +1787,32 @@ export function Calculator() {
     </>
   );
 }`,
+      typescript: `interface Command { execute(): void; undo(): void }
+
+class TextDocument { text = "" }
+
+class AppendText implements Command {
+  #document: TextDocument;
+  #addition: string;
+  constructor(document: TextDocument, addition: string) { this.#document = document; this.#addition = addition; }
+  execute() { this.#document.text += this.#addition; }
+  undo() { this.#document.text = this.#document.text.slice(0, this.#document.text.length - this.#addition.length); }
+}
+
+// The history can undo any command without knowing what it does.
+class History {
+  #done: Command[] = [];
+  run(command: Command) { command.execute(); this.#done.push(command); }
+  undo() { this.#done.pop()?.undo(); }
+}
+
+const page = new TextDocument();
+const history = new History();
+history.run(new AppendText(page, "Hello"));
+history.run(new AppendText(page, ", world"));
+console.log(page.text); // Hello, world
+history.undo();
+console.log(page.text); // Hello`,
       python: `class Document:
     def __init__(self): self.text = ""
 
@@ -1641,6 +1942,28 @@ function interpret(rule, user) {
 export function BillingLink({ user }) {
   return interpret(canSeeBilling, user) ? <a href="/billing">Billing</a> : null;
 }`,
+      typescript: `type Context = Record<string, number>;
+interface Expression { interpret(context: Context): number }
+
+// One small function per grammar rule.
+const constant = (value: number): Expression => ({ interpret: () => value });
+const variable = (name: string): Expression => ({
+  interpret: (context) => {
+    const value = context[name];
+    if (value === undefined) throw new Error("Unknown variable: " + name);
+    return value;
+  },
+});
+const add = (left: Expression, right: Expression): Expression => ({
+  interpret: (context) => left.interpret(context) + right.interpret(context),
+});
+const multiply = (left: Expression, right: Expression): Expression => ({
+  interpret: (context) => left.interpret(context) * right.interpret(context),
+});
+
+// price * quantity + 5
+const total = add(multiply(variable("price"), variable("quantity")), constant(5));
+console.log(total.interpret({ price: 20, quantity: 3 })); // 65`,
       python: `from dataclasses import dataclass
 
 # Each grammar rule is a class that knows how to evaluate itself.
@@ -1779,6 +2102,22 @@ class PagedResults<T> implements Iterable<T> {
 const queue = new TaskQueue().add("Write tests").add("Review PR").add("Deploy");
 
 export const Tasks = () => <ol>{Array.from(queue, (task) => <li key={task}>{task}</li>)}</ol>;`,
+      typescript: `class Playlist implements Iterable<string> {
+  #songs: string[] = [];
+  add(song: string): this { this.#songs.push(song); return this; }
+
+  // A generator hides the storage and keeps track of the position for each loop.
+  *[Symbol.iterator](): Generator<string> {
+    for (const song of this.#songs) yield song;
+  }
+  *reversed(): Generator<string> {
+    for (let i = this.#songs.length - 1; i >= 0; i -= 1) yield this.#songs[i]!;
+  }
+}
+
+const playlist = new Playlist().add("Intro").add("Verse").add("Outro");
+for (const song of playlist) console.log(song);
+console.log([...playlist.reversed()].join(" <- ")); // Outro <- Verse <- Intro`,
       python: `from collections.abc import Callable, Iterator
 
 def paginate(fetch_page: Callable[[int], list[str]]) -> Iterator[str]:
@@ -1904,6 +2243,31 @@ export function ShippingForm({ billingAddress }) {
     </form>
   );
 }`,
+      typescript: `class ChatRoom {
+  #members = new Map<string, Member>();
+  join(member: Member) { this.#members.set(member.name, member); }
+
+  // Members know only the room, so routing rules live in one place.
+  send(from: Member, to: string, text: string) {
+    const recipient = this.#members.get(to);
+    if (!recipient) return from.receive("room", to + " is not here");
+    recipient.receive(from.name, text);
+  }
+}
+
+class Member {
+  readonly name: string;
+  #room: ChatRoom;
+  constructor(name: string, room: ChatRoom) { this.name = name; this.#room = room; room.join(this); }
+  say(to: string, text: string) { this.#room.send(this, to, text); }
+  receive(from: string, text: string) { console.log(this.name + " <- " + from + ": " + text); }
+}
+
+const room = new ChatRoom();
+const ada = new Member("Ada", room);
+new Member("Linus", room);
+ada.say("Linus", "Ready for review?"); // Linus <- Ada: Ready for review?
+ada.say("Grace", "Hello?"); // Ada <- room: Grace is not here`,
       python: `class ChatRoom:
     def __init__(self): self.members = []
 
@@ -2042,6 +2406,27 @@ export function DraftEditor() {
     </>
   );
 }`,
+      typescript: `class Editor {
+  #text = "";
+  type(words: string) { this.#text += words; }
+  get text() { return this.#text; }
+
+  // The snapshot is opaque: only the editor can read or restore the state inside it.
+  save(): Snapshot {
+    const text = this.#text;
+    return { restore: () => { this.#text = text; } };
+  }
+}
+interface Snapshot { restore(): void }
+
+const editor = new Editor();
+editor.type("Dear team,");
+const checkpoint = editor.save();
+
+editor.type(" I quit!");
+console.log(editor.text); // Dear team, I quit!
+checkpoint.restore();
+console.log(editor.text); // Dear team,`,
       python: `from dataclasses import dataclass
 
 @dataclass(frozen=True)
@@ -2143,10 +2528,35 @@ export function Counter() {
   }, []);
   return <button onClick={() => bus.dispatchEvent(new CustomEvent("change", { detail: value + 1 }))}>{value}</button>;
 }`,
+      typescript: `type Listener<T> = (value: T) => void;
+
+class Subject<T> {
+  #listeners = new Set<Listener<T>>();
+
+  // Returning the unsubscribe function makes cleanup hard to forget.
+  subscribe(listener: Listener<T>): () => void {
+    this.#listeners.add(listener);
+    return () => { this.#listeners.delete(listener); };
+  }
+  notify(value: T) { for (const listener of [...this.#listeners]) listener(value); }
+}
+
+const price = new Subject<number>();
+const stopLogging = price.subscribe((value) => console.log("log: " + value));
+price.subscribe((value) => { if (value > 100) console.log("alert: price is high"); });
+
+price.notify(90); // log: 90
+price.notify(120); // log: 120, then alert: price is high
+stopLogging();
+price.notify(130); // alert only`,
       python: `class Subject:
     def __init__(self): self._observers = []
     def subscribe(self, obs): self._observers.append(obs)
-    def set_state(self, s): [obs(s) for obs in self._observers]`,
+    def set_state(self, s): [obs(s) for obs in self._observers]
+
+subject = Subject()
+subject.subscribe(lambda state: print("received:", state))
+subject.set_state("ready")  # received: ready`,
       go: `type Observer func(string)
 type Subject struct{ observers []Observer }
 func (s *Subject) Subscribe(o Observer) { s.observers = append(s.observers, o) }
@@ -2238,6 +2648,24 @@ export function OrderActions() {
     </>
   );
 }`,
+      typescript: `interface OrderState { readonly name: string; next(order: Order): void }
+
+const delivered: OrderState = { name: "delivered", next: () => { throw new Error("Order is complete"); } };
+const shipped: OrderState = { name: "shipped", next: (order) => { order.state = delivered; } };
+const paid: OrderState = { name: "paid", next: (order) => { order.state = shipped; } };
+
+// The order delegates to its current state instead of switching on a status field.
+class Order {
+  state: OrderState = paid;
+  advance() { this.state.next(this); }
+}
+
+const order = new Order();
+console.log(order.state.name); // paid
+order.advance();
+console.log(order.state.name); // shipped
+order.advance();
+console.log(order.state.name); // delivered`,
       python: `class OrderState:
     # By default every transition is rejected; each state overrides only the moves it allows.
     def pay(self): raise ValueError(f"cannot pay a {self} order")
@@ -2404,6 +2832,24 @@ export function ProductList({ products }) {
     </>
   );
 }`,
+      typescript: `// Each strategy maps a subtotal in cents to the amount to charge.
+type PricingStrategy = (cents: number) => number;
+
+const regular: PricingStrategy = (cents) => cents;
+const blackFriday: PricingStrategy = (cents) => Math.round(cents * 0.7);
+const bulk = (threshold: number): PricingStrategy =>
+  (cents) => (cents >= threshold ? Math.round(cents * 0.9) : cents);
+
+class Checkout {
+  pricing: PricingStrategy;
+  constructor(pricing: PricingStrategy = regular) { this.pricing = pricing; }
+  total(subtotal: number) { return this.pricing(subtotal); }
+}
+
+const checkout = new Checkout(bulk(50_000));
+console.log(checkout.total(60_000)); // 54000
+checkout.pricing = blackFriday; // swap the strategy at runtime
+console.log(checkout.total(60_000)); // 42000`,
       python: `from collections.abc import Callable
 
 PricingStrategy = Callable[[int], int]  # subtotal in cents -> amount to charge
@@ -2525,6 +2971,34 @@ export function OrdersPanel({ orders }) {
     />
   );
 }`,
+      typescript: `abstract class ReportExporter {
+  // The skeleton is fixed; subclasses fill in the steps.
+  export(rows: string[][]): string {
+    return [this.header(), ...rows.map((row) => this.formatRow(row)), this.footer()]
+      .filter((line) => line !== "")
+      .join("\\n");
+  }
+  protected abstract formatRow(row: string[]): string;
+  protected header(): string { return ""; } // optional hooks
+  protected footer(): string { return ""; }
+}
+
+class CsvExporter extends ReportExporter {
+  protected formatRow(row: string[]) { return row.join(","); }
+}
+class HtmlExporter extends ReportExporter {
+  protected override header() { return "<table>"; }
+  protected formatRow(row: string[]) {
+    return "  <tr>" + row.map((cell) =>
+      "<td>" + cell.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;") + "</td>"
+    ).join("") + "</tr>";
+  }
+  protected override footer() { return "</table>"; }
+}
+
+const rows = [["Ada", "36"], ["Linus", "55"]];
+console.log(new CsvExporter().export(rows));
+console.log(new HtmlExporter().export(rows));`,
       python: `from abc import ABC, abstractmethod
 
 class DataImporter(ABC):
@@ -2676,6 +3150,34 @@ export function Article({ doc }) {
       <p>{accept(doc, wordCountVisitor)} words</p>
     </>
   );
+}`,
+      typescript: `interface ShapeVisitor<R> { circle(shape: Circle): R; rectangle(shape: Rectangle): R }
+interface Shape { accept<R>(visitor: ShapeVisitor<R>): R }
+
+class Circle implements Shape {
+  readonly radius: number;
+  constructor(radius: number) { this.radius = radius; }
+  accept<R>(visitor: ShapeVisitor<R>) { return visitor.circle(this); }
+}
+class Rectangle implements Shape {
+  readonly width: number;
+  readonly height: number;
+  constructor(width: number, height: number) { this.width = width; this.height = height; }
+  accept<R>(visitor: ShapeVisitor<R>) { return visitor.rectangle(this); }
+}
+
+// A new operation is a new visitor; the shape classes never change.
+const area: ShapeVisitor<number> = {
+  circle: ({ radius }) => Math.PI * radius ** 2,
+  rectangle: ({ width, height }) => width * height,
+};
+const describe: ShapeVisitor<string> = {
+  circle: ({ radius }) => "circle r=" + radius,
+  rectangle: ({ width, height }) => "rectangle " + width + "x" + height,
+};
+
+for (const shape of [new Circle(1), new Rectangle(2, 3)]) {
+  console.log(shape.accept(describe), "has area", shape.accept(area).toFixed(2));
 }`,
       python: `import math
 from dataclasses import dataclass

@@ -1,8 +1,9 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { IndexPage } from '../IndexPage';
 import { patterns } from '../../data/patterns';
+import { setLocale } from '../../i18n/useTranslation';
 
 describe('IndexPage', () => {
   it('lists the whole catalog by default', () => {
@@ -46,6 +47,20 @@ describe('IndexPage', () => {
       );
     });
 
+    it('matches localized titles and refreshes the results when the locale changes', async () => {
+      const user = userEvent.setup();
+      setLocale('en');
+      render(<IndexPage />);
+
+      await user.type(screen.getByLabelText('Search patterns'), 'Instancia única');
+      expect(screen.getByRole('status')).toHaveTextContent('Showing 0 of 23 patterns');
+
+      act(() => setLocale('es'));
+
+      expect(screen.getByTestId('pattern-singleton')).toBeInTheDocument();
+      expect(screen.getByRole('status')).toHaveTextContent('Mostrando 1 de 23 patrones');
+    });
+
     it('combines a category filter with a search term', async () => {
       const user = userEvent.setup();
       render(<IndexPage />);
@@ -80,6 +95,28 @@ describe('IndexPage', () => {
         'aria-pressed',
         'true',
       );
+    });
+
+    it('filters by level and keeps the choice in the address', async () => {
+      const user = userEvent.setup();
+      render(<IndexPage />);
+
+      await user.click(screen.getByRole('button', { name: 'Advanced' }));
+      expect(screen.getAllByRole('article')).toHaveLength(5);
+      expect(window.location.hash).toBe('#/?level=Advanced');
+    });
+
+    it('also offers matches from the other catalogues', async () => {
+      const user = userEvent.setup();
+      render(<IndexPage />);
+
+      await user.type(screen.getByLabelText('Search patterns'), 'feature envy');
+      expect(await screen.findByRole('link', { name: 'Feature Envy' })).toHaveAttribute(
+        'href',
+        '#/code-smells/feature-envy',
+      );
+      await user.type(screen.getByLabelText('Search patterns'), 'zzzzzz');
+      expect(screen.queryByRole('link', { name: 'Feature Envy' })).not.toBeInTheDocument();
     });
 
     it('switches between categories', async () => {

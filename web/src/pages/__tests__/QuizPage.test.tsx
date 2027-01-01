@@ -1,6 +1,7 @@
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { getProgress } from '../../progress/progress';
 import { QuizPage } from '../QuizPage';
 
 const identityShuffle = <T,>(items: readonly T[]): T[] => [...items];
@@ -54,6 +55,9 @@ describe('QuizPage', () => {
 
     expect(screen.getByRole('heading', { name: 'Game over!', level: 2 })).toBeInTheDocument();
     expect(screen.getByText('You leave with $0.')).toBeInTheDocument();
+    expect(getProgress().quizResults).toEqual([
+      expect.objectContaining({ quiz: 'patterns', outcome: 'lost', correct: 0, total: 15 }),
+    ]);
 
     await user.click(screen.getByRole('button', { name: 'Play again' }));
     expect(screen.getByText('Question 1 of 15')).toBeInTheDocument();
@@ -70,7 +74,8 @@ describe('QuizPage', () => {
     expect(screen.getByText('You leave with $100.')).toBeInTheDocument();
   });
 
-  it('awards the top prize when all answers are correct', async () => {    const user = userEvent.setup();
+  it('awards the top prize when all answers are correct', async () => {
+    const user = userEvent.setup();
     render(<QuizPage />);
 
     await user.click(screen.getByRole('button', { name: 'Lock answer' }));
@@ -111,6 +116,9 @@ describe('QuizPage', () => {
       screen.getByText('Congratulations, Pattern Architect!'),
     ).toBeInTheDocument();
     expect(document.querySelector('.quiz-celebration')).not.toBeNull();
+    expect(getProgress().quizResults).toEqual([
+      expect.objectContaining({ outcome: 'won', correct: 15 }),
+    ]);
   });
 
   it('removes two wrong answers when the 50:50 lifeline is used', async () => {
@@ -197,6 +205,9 @@ describe('QuizPage', () => {
       ).toBeInTheDocument();
       expect(screen.getByText('Time ran out on that question.')).toBeInTheDocument();
       expect(screen.getByText('You leave with $0.')).toBeInTheDocument();
+      expect(getProgress().quizResults).toEqual([
+        expect.objectContaining({ outcome: 'timeout', correct: 0 }),
+      ]);
     } finally {
       vi.useRealTimers();
     }

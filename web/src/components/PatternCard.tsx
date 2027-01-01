@@ -1,4 +1,5 @@
 import { patternDetailHash } from '../routes';
+import { PatternTitle, Text } from './Text';
 import type { Pattern } from '../types/pattern';
 
 interface PatternCardProps {
@@ -13,7 +14,8 @@ export function PatternCard({ pattern }: PatternCardProps) {
       data-testid={`pattern-${pattern.slug}`}
     >
       <h2 className="pattern-card__title">
-        <span className="pattern-card__id">{pattern.id}.</span> {pattern.name}
+        <span className="pattern-card__id">{pattern.id}.</span>{' '}
+        <PatternTitle pattern={pattern} />
       </h2>
       <span className="pattern-card__category">{pattern.category}</span>
       <p className="pattern-card__intent">
@@ -36,7 +38,7 @@ export function PatternCard({ pattern }: PatternCardProps) {
           className="pattern-card__flow-title"
           id={`${pattern.slug}-flow-title`}
         >
-          Visual flow
+          <Text id="detail.flow" />
         </h3>
         <ol
           className="pattern-flow"

@@ -16,7 +16,7 @@ patterns, algorithms & data structures, and engineering best practices.
 
 Every card in the catalog links to `#/patterns/<slug>`, a detail page with the
 pattern's participants, trade-offs, common pitfalls and related patterns. Every
-page also shows code examples in C#, Java, React, Python, Go and Rust. The
+page also shows code examples in C#, Java, React, TypeScript, Python, Go and Rust. The
 snippets live in
 [`src/data/pattern-examples.ts`](src/data/pattern-examples.ts) and are also
 rendered into the root `README.md` by `scripts/generate-readme.ts`, so the site
@@ -60,6 +60,19 @@ in [`src/data/interview-questions.ts`](src/data/interview-questions.ts).
 
 ![Tough interview questions page](docs/screenshots/interview-questions.png)
 ![Expanded rate limiter solution](docs/screenshots/interview-questions-solution.png)
+
+## Learning tools
+
+- **Playground**: JavaScript, TypeScript and Python examples can be edited and
+  run in the browser. No code is sent to a server.
+- **Progress** (`#/progress`): bookmarks, learned topics and quiz scores are
+  kept in local storage and can be exported, imported or reset.
+- **Architecture, code smells and refactoring** (`#/architecture`,
+  `#/code-smells`, `#/refactoring`): catalogues that the search also covers.
+- **Pattern map** (`#/pattern-map`): a short questionnaire, a map of related
+  patterns that works with the keyboard, and comparisons of similar patterns.
+- **Flashcards** (`#/flashcards`): review dates are kept in local storage.
+- **Cheat sheet** (`#/cheat-sheet`): a summary to print or save as PDF.
 
 ## System design interview questions
 
